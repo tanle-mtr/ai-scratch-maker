@@ -92,6 +92,24 @@ juice:
 
 ---
 
+## 🎯 创作闭环：从需求到高质量（先读这段）
+
+**不要从零写 IR。按这三步走，质量是可预测的：**
+
+```bash
+# 1. 需求 → 匹配已验收的高分骨架（S/A 级起点，别自己从零搭）
+python scripts/match_scaffold.py "<用户的一句话需求>" --top 3
+
+# 2. 写 IR → 构建（能声明就别手搓：juice/animations/tweens/camera 编译期自动展开）
+
+# 3. 构建后诊断：把「分数」翻译成「具体改哪个字段 + 能涨多少」
+python scripts/quality_doctor.py <产物.sb3> --target S
+```
+
+诊断器按**性价比**列出修复动作和预期涨幅（如「动画 1→3，+0.40」），每改完重跑看分数。
+实测 B 3.05 → A 4.05 只用了 3 轮诊断驱动修复。**完整配方、六维提分表、常见「差一分」
+修复方案见 `references/agent-recipe.md`（创作总控，按需打开）。**
+
 ## 工作流（6 步，命令链）
 
 以 `examples/<slug>` 为例，把 `<slug>` 换成脚手架输出的名字。
@@ -213,6 +231,7 @@ bash scripts/verify_project.sh --only-advisory   # 只跑阶段6 建议层（秒
 | 42 册手册某册在讲什么 | `references/handbook-index.md`（§1–§542 + §C1–§C7） |
 | 铁律全文（29 条） | `references/hard-requirements.md` |
 | 端到端可复现命令链 | `references/golden-path.md` |
+| **创作侧总控：需求→骨架→诊断→修复闭环** | `references/agent-recipe.md`（先读这个） |
 | 创作方法论 / 网络秘诀 / 三范例对照 | `references/creation-playbook.md` |
 | 旧版 SKILL.md 全部细节 | `references/full-manual.md`（960 行归档，信息零删减） |
 | 检查器脚本用法 | 各脚本 `--help`，或 `references/full-manual.md`「校验通过标准」 |

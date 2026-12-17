@@ -88,6 +88,19 @@ deploy-tools/
 
 `references/handbook-index.md` 是手册索引入口，共 **42 册**（§1–§542）+ 社区补编（§C1–§C7）。
 
+### 让 agent 稳定产出高质量作品的创作闭环
+
+从 42 册手册里收敛出一条可执行路径（详见 `ai-scratch-maker/references/agent-recipe.md`）：
+
+```bash
+python scripts/match_scaffold.py "<一句话需求>"       # 1. 需求→匹配 S/A 级已验收骨架
+python scripts/build_sb3.py --ir x.yaml --out x.sb3 --workdir /tmp/w   # 2. 构建
+python scripts/quality_doctor.py x.sb3 --target S      # 3. 诊断：改哪个字段、能涨多少
+```
+
+`quality_doctor.py` 不像门禁只报 FAIL，而是按**性价比**列出「动画 1→3，+0.40」这类
+可执行动作。实测 B 3.05 → A 4.05 只需 3 轮诊断驱动修复。
+
 TurboWarp 专属能力（60 帧 / 加速模式 / 无限克隆 / 自定义舞台尺寸 / 自定义扩展）见
 第四十二册 `references/turbowarp-extensions.md`。IR 顶层写 `project.turbowarp` 与
 `project.custom_extensions`，示例 `examples/turbowarp_ext.yaml`（编译后须用 TurboWarp 打开）。
