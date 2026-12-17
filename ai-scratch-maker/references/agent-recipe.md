@@ -48,6 +48,18 @@ python scripts/new_project.py --genre <匹配到的题材> --name <作品名>
 
 ### 步骤 3 · 写 IR（声明式优先，别硬写积木）
 
+**⚠️ 逻辑层也能声明了**：不要手搓 280 个 `set_variable`。先写意图，编译成 IR：
+
+```bash
+# 几十行意图 → 标准 IR（12 原语：计分/状态机/计时/生命/列表遍历/碰撞/缓动/连击…）
+python scripts/compile_intent.py my_game.intent.yaml -o examples/my_game.yaml
+python scripts/refactor_ir.py examples/my_game.yaml          # 代码质量，目标 A 级
+python scripts/check_creation_flow.py examples/my_game.yaml --strict   # 流程合规
+```
+
+实测：意图产物 320 行 / A 级 93 分 / 零警告构建，`card_game` 手写版 4141 行 / F 级 0 分。
+**完整原语表见 `references/intent-patterns.md`。** 下面的表现层声明式仍然适用：
+
 **能声明就别手写**——编译期展开的东西，agent 删不掉、也写不错：
 
 | 想要什么 | 写什么 | 构建器自动做 |

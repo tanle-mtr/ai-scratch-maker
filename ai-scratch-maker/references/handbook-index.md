@@ -967,6 +967,17 @@
 - **§541–§542 验收与许可边界**：配套 `examples/turbowarp_ext.yaml`，标志 `TURBOWARP_EXT_LOGIC_OK`；
   **学思路可以，搬代码要授权**。
 
+**逻辑层声明式 `references/intent-patterns.md`（治「agent 写的代码太烂」）**
+
+> 证据：`card_game.yaml` **4141 行 / 992 积木 / 280 set_variable / 代码质量 F 级 0/100**。
+> 根因是让 agent 手搓机器码。`scripts/compile_intent.py` 提供 **12 个意图原语**
+> （scoreboard / state_machine / timer / lives / list_sum / list_traverse / random_pick /
+> collisions / tween_var / level_up / combo / dialogue），几十行意图编译成几百行积木，
+> 类比 juice/animations 的「表现层声明式」，这是「**逻辑层声明式**」。
+> 配套 `scripts/refactor_ir.py`（代码质量 A–F 评级 + 重复模式检测）与
+> `scripts/check_creation_flow.py`（流程合规检查，禁止从零手搓）。
+> 实测意图产物 **320 行 / A 级 93 分 / 零警告构建**，比手写少 90% 代码。
+
 **创作总控（agent 写作品时最先打开的一份）`references/agent-recipe.md`**
 
 > 回答「如何让 agent 稳定产出高质量作品」：**验收侧已经很强，瓶颈在创作侧**。

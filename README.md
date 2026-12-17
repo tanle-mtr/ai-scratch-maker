@@ -88,6 +88,20 @@ deploy-tools/
 
 `references/handbook-index.md` 是手册索引入口，共 **42 册**（§1–§542）+ 社区补编（§C1–§C7）。
 
+### 让 agent 不再手搓几千行 IR
+
+`card_game.yaml` 有 4141 行 / 280 个 `set_variable`——让 agent 手写这种代码必然出错。
+现在逻辑层也能声明式编译：
+
+```bash
+python scripts/compile_intent.py my_game.intent.yaml -o examples/my_game.yaml  # 意图→IR
+python scripts/refactor_ir.py examples/my_game.yaml              # 代码质量 A–F 评级
+python scripts/check_creation_flow.py examples/my_game.yaml --strict  # 流程合规
+```
+
+12 个意图原语（计分/状态机/列表遍历/碰撞/连击…）见 `ai-scratch-maker/references/intent-patterns.md`。
+实测意图产物 320 行 / A 级 93 分，比手写少 90% 代码。
+
 ### 让 agent 稳定产出高质量作品的创作闭环
 
 从 42 册手册里收敛出一条可执行路径（详见 `ai-scratch-maker/references/agent-recipe.md`）：

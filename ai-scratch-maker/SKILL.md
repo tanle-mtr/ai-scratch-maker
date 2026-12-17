@@ -1,6 +1,6 @@
 ---
 name: ai-scratch-maker
-version: 0.26.0
+version: 0.27.0
 description: >
   让 AI 生成高质量 Scratch 3.0 作品（.sb3）。AI 不直接写 sb3，而是编写「中间表示（IR）」，
   由本 skill 的序列化器编译成合法 project.json + 素材并打包。核心工作流是
@@ -91,6 +91,21 @@ juice:
 用 `scripts/slice_sheet.py` 切出单帧再接 IR。完整写法与约束见 `references/ir-patterns.md` P9。
 
 ---
+
+## 🔧 再认清：别手搓几千行 IR
+
+`card_game.yaml` 4141 行 / 992 积木 / 280 个 `set_variable`，代码质量 **F 级 0/100**——
+让 agent 手写这种"机器码"必然出错。**逻辑层现在也能声明式编译**：
+
+```bash
+# 写几十行意图（计分器/状态机/列表遍历/碰撞…），编译成标准 IR
+python scripts/compile_intent.py my_game.intent.yaml -o examples/my_game.yaml
+python scripts/refactor_ir.py examples/my_game.yaml       # 代码质量自检，目标 A 级
+python scripts/check_creation_flow.py examples/my_game.yaml --strict   # 流程合规
+```
+
+12 个意图原语与参数见 `references/intent-patterns.md`。
+实测：意图产物 320 行 / A 级 93 分 / 零警告构建，比手写少 90% 代码。
 
 ## ⚠️ 先认清：分数会骗人
 
@@ -244,7 +259,8 @@ bash scripts/verify_project.sh --only-advisory   # 只跑阶段6 建议层（秒
 | 42 册手册某册在讲什么 | `references/handbook-index.md`（§1–§542 + §C1–§C7） |
 | 铁律全文（29 条） | `references/hard-requirements.md` |
 | 端到端可复现命令链 | `references/golden-path.md` |
-| **质量真相：分数为什么会骗人 + 可信审计** | `references/quality-truth.md`（先读这个） |
+| **逻辑层声明式：意图→IR 编译（别手搓积木）** | `references/intent-patterns.md`（先读这个） |
+| **质量真相：分数为什么会骗人 + 可信审计** | `references/quality-truth.md` |
 | **创作侧总控：需求→骨架→诊断→修复闭环** | `references/agent-recipe.md` |
 | 创作方法论 / 网络秘诀 / 三范例对照 | `references/creation-playbook.md` |
 | 旧版 SKILL.md 全部细节 | `references/full-manual.md`（960 行归档，信息零删减） |
