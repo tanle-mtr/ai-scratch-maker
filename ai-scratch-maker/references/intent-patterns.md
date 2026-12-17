@@ -256,3 +256,16 @@ python scripts/refactor_ir.py examples/my_game.yaml
 - **标志性交互**：平台跳跃的物理积分、音游判定窗口——见对应专项手册（第二十/三十八册）。
 - **意图库的扩展**：如果你发现某个模式重复很多次，可以给它加一个新意图原语
   （在 `scripts/compile_intent.py` 的 `EXPANDERS` 里注册），这是**正向**的抽象积累。
+
+---
+
+## 8. 可直接编译的样例
+
+- 输入：`references/example-intent.yaml`（12 原语全覆盖）
+- 已编译产物：`examples/intent_demo.yaml`（320 行 / 91 积木，流程分 **100/100**）
+  与 `examples/output/intent_demo.sb3`（133 块，四层校验 + 通用深网通过）
+
+```bash
+python scripts/compile_intent.py references/example-intent.yaml -o examples/intent_demo.yaml
+python scripts/check_creation_flow.py examples/intent_demo.yaml   # 100/100
+```

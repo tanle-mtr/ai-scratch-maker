@@ -68,9 +68,16 @@ def _defects(ir, raw):
         d.append({"level": "warn", "item": "骨架派生",
                   "detail": "未检测到与任何已验收骨架的显著重叠，可能是从零写的"})
 
-    # 4. 命名
-    bad = [v for v in re.findall(r"^\s{4,}([a-zA-Z])\s*:", raw, re.M)
-           if len(v) == 1]
+    # 4. 命名（只看 IR 声明的变量名；不能用原始文本正则，否则会把 sprite 的 x/y 字段误判）
+    var_names = []
+    proj = ir.get("project") or {}
+    for t in [proj.get("stage") or {}] + list(proj.get("sprites") or []):
+        if isinstance(t, dict):
+            vs = t.get("variables") or {}
+            if isinstance(vs, dict):
+                var_names.extend(vs.keys())
+    bad = [v for v in var_names
+           if isinstance(v, str) and len(v) == 1 and v.isalpha()]
     if bad:
         d.append({"level": "warn", "item": "变量命名",
                   "detail": "单字母变量 %s：改成有语义的中文名" % ", ".join(set(bad[:8]))})
@@ -130,7 +137,8 @@ def main():
     print("  流程分 %d/100 · %s" % (score, verdict))
     print("  规模: %d 行 / %d 积木" % (lines, n_blocks))
     print("  声明式字段: %s" % (", ".join(used) if used else "无"))
-    print("  最接近骨架: %s（相似度 %.0f%%）" % origin if origin else "  最接近骨架: 无")
+    print("  最接近骨架: %s（相似度 %.0f%%）" % (origin[0], origin[1] * 100)
+          if origin else "  最接近骨架: 无")
     if defects:
         print("\n  发现问题:")
         for d in defects:
