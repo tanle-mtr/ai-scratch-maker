@@ -77,7 +77,7 @@ project:
                     - wait: 0.2
       # 倒计时：每秒减 1，归零就结束（游戏状态≠1 时停止计数）
       - - when_receive:
-            message: 游戏开始
+            message: 开始游戏
             comment: 倒计时：每秒减 1，归零或结束态都停
         - repeat:
             times: 60
@@ -160,7 +160,7 @@ project:
               comment: 原始角色只是「克隆工厂」，要藏起来
           - { hide: null }
         - - when_receive:
-              message: 游戏开始
+              message: 开始游戏
               comment: 在 9 个洞位各生成一个克隆（写洞号/洞坐标后再克隆，克隆继承这些值）
           - { hide: null }
           - set_variable: { var: 洞号, value: 1 }
@@ -312,7 +312,7 @@ project:
         - - when_green_flag_clicked:
           - { hide: null }
         - - when_receive:
-              message: 游戏开始
+              message: 开始游戏
           - { show: null }
           - go_to_front_back: front
         - - when_receive:
@@ -449,7 +449,7 @@ project:
         - - when_green_flag_clicked:
           - { hide: null }
         - - when_receive:
-              message: 游戏开始
+              message: 开始游戏
           - { hide: null }
         - - when_receive:
               message: 升级
@@ -472,7 +472,7 @@ project:
         - - when_green_flag_clicked:
           - { hide: null }
         - - when_receive:
-              message: 游戏开始
+              message: 开始游戏
           - { hide: null }
         - - when_receive:
               message: 公布成绩
@@ -496,7 +496,7 @@ project:
         - - when_green_flag_clicked:
           - { hide: null }
         - - when_receive:
-              message: 游戏开始
+              message: 开始游戏
           - { hide: null }
         - - when_receive:
               message: 公布成绩
@@ -525,7 +525,7 @@ project:
         - - when_green_flag_clicked:
           - { show: null }
         - - when_receive:
-              message: 游戏开始
+              message: 开始游戏
           - { hide: null }
         - - when_receive:
               message: 回标题
@@ -544,7 +544,7 @@ project:
         - - when_green_flag_clicked:
           - { hide: null }
         - - when_receive:
-              message: 游戏开始
+              message: 开始游戏
           - { hide: null }
         - - when_receive:
               message: 公布成绩
@@ -571,7 +571,7 @@ project:
         - - when_green_flag_clicked:
           - { show: null }
         - - when_receive:
-              message: 游戏开始
+              message: 开始游戏
           - { hide: null }
         - - when_receive:
               message: 公布成绩

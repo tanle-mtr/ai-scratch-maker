@@ -118,7 +118,8 @@ frame_step():
 | 吸收的做法 | 落到哪里 |
 |---|---|
 | tick 引擎 | star_whack：舞台加主循环 `forever{ 冻结>0?冻结-1 : broadcast t_world; broadcast t_draw }`；星灵克隆 `forever` → `when_receive t_world`，星杖 `forever` → `when_receive t_draw`；冻结 4→2（真顿帧 2 帧 ≈66ms） |
-| 数据驱动表 | star_whack 的 9 个洞位改从 `洞xs` / `洞ys` 两张舞台列表读（`repeat 9` + `item_of_list`） |
+| 数据驱动表 | star_whack 的 9 个洞位改从 `洞xs` / `洞ys` 两张舞台列表读（`repeat 9` + `item_of_list`）；关卡配置 5 张表（关卡节奏/停留/通关目标/暗星阈值/星灵分值，53 格） |
+| v2 内容深度 | 三种星灵（普通 1 分 / 彩星 ×3 / 暗星 −2 分断连击）；状态机拆 3 个过程（共 6 定义 / 6 调用）；音效 8→12；造型 97→101；深度 42 → 62（B）|
 | 过程化 | star_whack 新增 2 个自定义块：舞台 `重置一局`、星灵 `命中结算`（点击事件体从 14 块变成 1 个 call） |
 | 新尺子 | `scripts/depth_audit.py` |
 | 修尺子① | `audit_assets.py`：PNG 改按**颜色数**判（像素画/文字图压缩率极高，字节小 ≠ 占位）。CN 的占位素材 1979 → 6 |
