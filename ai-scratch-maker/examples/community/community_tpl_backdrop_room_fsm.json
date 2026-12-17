@@ -170,6 +170,66 @@
               "backdrop": "房间6"
             }
           }
+        ],
+        [
+          {
+            "when_key_pressed": {
+              "key": "1"
+            }
+          },
+          {
+            "broadcast": "去房间1"
+          }
+        ],
+        [
+          {
+            "when_key_pressed": {
+              "key": "2"
+            }
+          },
+          {
+            "broadcast": "去房间2"
+          }
+        ],
+        [
+          {
+            "when_key_pressed": {
+              "key": "3"
+            }
+          },
+          {
+            "broadcast": "去房间3"
+          }
+        ],
+        [
+          {
+            "when_key_pressed": {
+              "key": "4"
+            }
+          },
+          {
+            "broadcast": "去房间4"
+          }
+        ],
+        [
+          {
+            "when_key_pressed": {
+              "key": "5"
+            }
+          },
+          {
+            "broadcast": "去房间5"
+          }
+        ],
+        [
+          {
+            "when_key_pressed": {
+              "key": "6"
+            }
+          },
+          {
+            "broadcast": "去房间6"
+          }
         ]
       ]
     },

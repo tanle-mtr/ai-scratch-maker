@@ -98,6 +98,9 @@ project:
       - change_variable:
           var: 得分
           by: 1
+    # 接线（原死帽）：r 键 重置
+    - - when_key_pressed: { key: r }
+      - broadcast: 重置
   sprites:
   - name: 编曲台
     x: 0

@@ -10,6 +10,9 @@ project:
       - - when_green_flag_clicked:
         - set_variable: { var: 计数, value: 0 }
 
+      # 接线（原死帽）：l 键 开灯（手电筒 / 视野阴影）
+      - - when_key_pressed: { key: l }
+        - broadcast: 开灯
   sprites:
     # ---- 克隆粒子 ----
     - name: 火花

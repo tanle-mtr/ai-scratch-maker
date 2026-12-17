@@ -32,6 +32,8 @@ project:
         - add_to_list: { item: 200, list: 巡逻点X }
         - add_to_list: { item: 100, list: 巡逻点Y }
         - set_variable: { var: 金币, value: 0 }
+        # 接线（原死帽）：初始化完成后正式开局
+        - broadcast: 游戏开始
       - - when_receive:
             message: 命中
             comment: 打击感：连击 + 音量脉冲 + 最高分上云
@@ -242,6 +244,8 @@ project:
                           item: { add: [ { item_of_list: { index: { item_num_of_list: { item: "苹果", list: 物品名称 } }, list: 物品数量 } }, 1 ] }
                           index: { item_num_of_list: { item: "苹果", list: 物品名称 } }
                           list: 物品数量
+                      # 接线（原死帽）：吃到苹果 → 命中（连击 / 飘字 / 音效脉冲）
+                      - broadcast: 命中
                       - delete_this_clone: null
 
     # ==========================================================

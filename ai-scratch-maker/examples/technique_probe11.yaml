@@ -415,6 +415,19 @@ project:
                 index:
                   var: 目标ID
                 list: 开关状态
+    # 接线（原死帽）：1~4 键 切换 4 个开关
+    - - when_key_pressed: { key: "1" }
+      - set_variable: { var: 目标ID, value: 1 }
+      - broadcast: 切换
+    - - when_key_pressed: { key: "2" }
+      - set_variable: { var: 目标ID, value: 2 }
+      - broadcast: 切换
+    - - when_key_pressed: { key: "3" }
+      - set_variable: { var: 目标ID, value: 3 }
+      - broadcast: 切换
+    - - when_key_pressed: { key: "4" }
+      - set_variable: { var: 目标ID, value: 4 }
+      - broadcast: 切换
   sprites:
   - name: 开关
     x: 0

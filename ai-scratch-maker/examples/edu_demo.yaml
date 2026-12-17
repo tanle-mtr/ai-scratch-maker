@@ -69,6 +69,21 @@ project:
           - change_variable:
               var: 得分
               by: 1
+    # 接线（原死帽）：←/→ 翻页，空格 提交，1~4 选 ABCD
+    - - when_key_pressed: { key: right arrow }
+      - broadcast: 下一页
+    - - when_key_pressed: { key: left arrow }
+      - broadcast: 上一页
+    - - when_key_pressed: { key: space }
+      - broadcast: 提交
+    - - when_key_pressed: { key: "1" }
+      - broadcast: 选项A
+    - - when_key_pressed: { key: "2" }
+      - broadcast: 选项B
+    - - when_key_pressed: { key: "3" }
+      - broadcast: 选项C
+    - - when_key_pressed: { key: "4" }
+      - broadcast: 选项D
   sprites:
   - name: 柱子
     x: 0

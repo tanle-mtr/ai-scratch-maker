@@ -229,6 +229,12 @@ project:
       - set_variable:
           var: 自动帧
           value: 1
+    # 接线（原死帽）：p 键 暂停/继续
+    - - when_key_pressed: { key: p }
+      - if_else:
+          cond: { equals: { a: {var: 自动帧}, b: 1 } }
+          do: [ { broadcast: 暂停 } ]
+          else: [ { broadcast: 继续 } ]
   sprites:
   - name: 行车电脑
     x: 0

@@ -34,6 +34,11 @@ project:
             , change_variable: { var: 序号, value: 1 } ] }
         - music_change_tempo: { tempo: 30 }             # 加速
         - say: { text: { music_get_tempo: null }, secs: 1 }
+      # 接线（原死帽）：1 旁白（TTS 念台词，需联网）、2 翻译
+      - - when_key_pressed: { key: "1" }
+        - broadcast: 旁白
+      - - when_key_pressed: { key: "2" }
+        - broadcast: 翻译
       - - when_receive: 旁白
         - text2speech_set_language: { language: "Chinese" }
         - text2speech_set_voice: { voice: "ALTO" }

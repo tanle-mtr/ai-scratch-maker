@@ -203,10 +203,6 @@ project:
               var: 得分
               by: 1
           - broadcast:
-              message: 结算
-          - broadcast:
-              message: 通关
-          - broadcast:
               message: 播结局音
       - repeat_until:
           cond:
@@ -306,6 +302,11 @@ project:
     - - when_receive:
           message: 播推进音
       - play_sound: {sound: 推进音}
+    # 接线（原死帽）：空格 推进，→ 移动
+    - - when_key_pressed: { key: space }
+      - broadcast: 推进
+    - - when_key_pressed: { key: right arrow }
+      - broadcast: 移动
   sprites:
   - name: 玩家
     x: 0

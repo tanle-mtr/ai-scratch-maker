@@ -71,6 +71,15 @@ project:
       - set_variable:
           var: 结果
           value: 已重置
+    # 接线（原死帽）：1/2/3 跑三个算法，r 重置
+    - - when_key_pressed: { key: "1" }
+      - broadcast: 跑皇后
+    - - when_key_pressed: { key: "2" }
+      - broadcast: 跑分数
+    - - when_key_pressed: { key: "3" }
+      - broadcast: 跑质数
+    - - when_key_pressed: { key: r }
+      - broadcast: 重置
   sprites:
   - name: 数学引擎
     x: 0
