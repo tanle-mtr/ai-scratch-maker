@@ -5,6 +5,7 @@ project:
     - name: 背景
       asset: assets/backdrop1.svg
     variables:
+      最后事件: ''
       猫x: 0
       猫y: 0
       鼠x: 0
@@ -31,11 +32,85 @@ project:
       连击计时: 0
       对话序号: 1
       当前台词: ''
-    lists:
-      数字表: []
-      手牌: []
-      奖品: []
     scripts:
+    - - when_receive:
+          message: 过关
+      - set_variable:
+          var: 最后事件
+          value: 过关
+    - - when_receive:
+          message: 状态变化
+      - set_variable:
+          var: 最后事件
+          value: 状态变化
+    - - when_receive:
+          message: 处理一张
+      - set_variable:
+          var: 最后事件
+          value: 处理一张
+    - - when_receive:
+          message: 抽取完成
+      - set_variable:
+          var: 最后事件
+          value: 抽取完成
+    - - when_receive:
+          message: 抓到
+      - set_variable:
+          var: 最后事件
+          value: 抓到
+    - - when_receive:
+          message: 失败
+      - set_variable:
+          var: 最后事件
+          value: 失败
+    - - when_receive:
+          message: 升级
+      - set_variable:
+          var: 最后事件
+          value: 升级
+    - - when_green_flag_clicked: null
+      - forever:
+          do:
+          - broadcast:
+              message: 帧
+          - wait:
+              secs: 0.04
+    - - when_key_pressed:
+          key: '1'
+      - broadcast:
+          message: 开始游戏
+    - - when_key_pressed:
+          key: '2'
+      - broadcast:
+          message: 命中
+    - - when_key_pressed:
+          key: '3'
+      - broadcast:
+          message: 受伤
+    - - when_key_pressed:
+          key: '4'
+      - broadcast:
+          message: 求和
+    - - when_key_pressed:
+          key: '5'
+      - broadcast:
+          message: 遍历手牌
+    - - when_key_pressed:
+          key: '6'
+      - broadcast:
+          message: 抽奖
+    - - when_key_pressed:
+          key: '7'
+      - broadcast:
+          message: 得分
+    - - when_key_pressed:
+          key: '8'
+      - broadcast:
+          message: 下一句
+    - - when_key_pressed:
+          key: '0'
+      - broadcast:
+          message: 重置
     - - when_receive:
           message: 命中
       - change_variable:
@@ -61,6 +136,20 @@ project:
               var: 最高分
               value:
                 var: 分数
+    - - when_receive:
+          message: 开始游戏
+      - set_variable:
+          var: 游戏状态
+          value: 1
+      - broadcast:
+          message: 状态变化
+    - - when_receive:
+          message: 时间到
+      - set_variable:
+          var: 游戏状态
+          value: 2
+      - broadcast:
+          message: 状态变化
     - - when_receive:
           message: 开始游戏
       - set_variable:
@@ -127,7 +216,7 @@ project:
               var: 无敌帧
               by: -1
     - - when_receive:
-          message: 计算
+          message: 求和
       - set_variable:
           var: 总和
           value: 0
@@ -157,7 +246,7 @@ project:
               var: __li
               by: 1
     - - when_receive:
-          message: 遍历
+          message: 遍历手牌
       - set_variable:
           var: __ti
           value: 1
@@ -179,7 +268,7 @@ project:
               var: __ti
               by: 1
     - - when_receive:
-          message: 抽取
+          message: 抽奖
       - set_variable:
           var: __ri
           value:
@@ -316,4 +405,8 @@ project:
       - change_variable:
           var: 对话序号
           by: 1
+    lists:
+      数字表: []
+      手牌: []
+      奖品: []
   _generated_by: compile_intent.py

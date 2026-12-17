@@ -48,6 +48,11 @@ project:
             message: 选了B
         - switch_backdrop: 新场景
 
+      # 操作接线（原死帽：这些广播只有接收帽、没人发）→ 数字键触发
+      - - when_key_pressed: { key: "1" }
+        - broadcast: 打鼓
+      - - when_key_pressed: { key: "2" }
+        - broadcast: 转场
   sprites:
     # ==========================================================
     # §59 数据驱动瓦片地图：列表存地图，嵌套循环 + stamp 绘制

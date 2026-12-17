@@ -831,6 +831,46 @@ project:
       - set_variable:
           var: 结果
           value: 已重置
+    # ── 操作接线（原死帽：这些 API 广播只有接收帽、没人发）→ 按下面这些键触发 ──
+    #   1 → D一步
+    - - when_key_pressed: { key: "1" }
+      - broadcast: D一步
+    #   2 → M判一击
+    - - when_key_pressed: { key: "2" }
+      - broadcast: M判一击
+    #   3 → M闪电
+    - - when_key_pressed: { key: "3" }
+      - broadcast: M闪电
+    #   4 → P判一击
+    - - when_key_pressed: { key: "4" }
+      - broadcast: P判一击
+    #   5 → R一步
+    - - when_key_pressed: { key: "5" }
+      - broadcast: R一步
+    #   6 → S判一击
+    - - when_key_pressed: { key: "6" }
+      - broadcast: S判一击
+    #   7 → S尾判
+    - - when_key_pressed: { key: "7" }
+      - broadcast: S尾判
+    #   8 → 判定线求值
+    - - when_key_pressed: { key: "8" }
+      - broadcast: 判定线求值
+    #   9 → 官谱换算
+    - - when_key_pressed: { key: "9" }
+      - broadcast: 官谱换算
+    #   0 → 水面反射
+    - - when_key_pressed: { key: "0" }
+      - broadcast: 水面反射
+    #   q → 结算
+    - - when_key_pressed: { key: "q" }
+      - broadcast: 结算
+    #   w → 设模式
+    - - when_key_pressed: { key: "w" }
+      - broadcast: 设模式
+    #   e → 重置
+    - - when_key_pressed: { key: "e" }
+      - broadcast: 重置
   sprites:
   - name: 裁判
     x: 0

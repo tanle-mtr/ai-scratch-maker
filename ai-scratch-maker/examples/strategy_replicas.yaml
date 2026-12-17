@@ -462,6 +462,58 @@ project:
       - set_variable:
           var: 结果
           value: 已重置
+    # ── 操作接线（原死帽：这些 API 广播只有接收帽、没人发）→ 按下面这些键触发 ──
+    #   1 → JCC刷新
+    - - when_key_pressed: { key: "1" }
+      - broadcast: JCC刷新
+    #   2 → JCC升星
+    - - when_key_pressed: { key: "2" }
+      - broadcast: JCC升星
+    #   3 → JCC战斗
+    - - when_key_pressed: { key: "3" }
+      - broadcast: JCC战斗
+    #   4 → JCC收入
+    - - when_key_pressed: { key: "4" }
+      - broadcast: JCC收入
+    #   5 → JCC羁绊
+    - - when_key_pressed: { key: "5" }
+      - broadcast: JCC羁绊
+    #   6 → JCC选秀
+    - - when_key_pressed: { key: "6" }
+      - broadcast: JCC选秀
+    #   7 → SG判定
+    - - when_key_pressed: { key: "7" }
+      - broadcast: SG判定
+    #   8 → SG回合推进
+    - - when_key_pressed: { key: "8" }
+      - broadcast: SG回合推进
+    #   9 → SG求桃
+    - - when_key_pressed: { key: "9" }
+      - broadcast: SG求桃
+    #   0 → SG胜负
+    - - when_key_pressed: { key: "0" }
+      - broadcast: SG胜负
+    #   q → SG距离
+    - - when_key_pressed: { key: "q" }
+      - broadcast: SG距离
+    #   w → 兵线推进
+    - - when_key_pressed: { key: "w" }
+      - broadcast: 兵线推进
+    #   e → 塔攻击
+    - - when_key_pressed: { key: "e" }
+      - broadcast: 塔攻击
+    #   r → 塔索敌
+    - - when_key_pressed: { key: "r" }
+      - broadcast: 塔索敌
+    #   t → 破塔
+    - - when_key_pressed: { key: "t" }
+      - broadcast: 破塔
+    #   y → 补刀结算
+    - - when_key_pressed: { key: "y" }
+      - broadcast: 补刀结算
+    #   u → 设模式
+    - - when_key_pressed: { key: "u" }
+      - broadcast: 设模式
   sprites:
   - name: 裁判
     x: 0

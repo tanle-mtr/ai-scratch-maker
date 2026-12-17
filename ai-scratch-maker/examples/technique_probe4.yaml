@@ -51,6 +51,19 @@ project:
                   do:
                     - play_sound_until_done: { sound: 追逐 }
 
+      # 操作接线（原死帽：这些广播只有接收帽、没人发）→ 数字键触发
+      - - when_key_pressed: { key: "1" }
+        - broadcast: 游戏开始
+      - - when_key_pressed: { key: "2" }
+        - broadcast: 出怪
+      - - when_key_pressed: { key: "3" }
+        - broadcast: 建造
+      - - when_key_pressed: { key: "4" }
+        - broadcast: 播BGM
+      - - when_key_pressed: { key: "5" }
+        - broadcast: 生成段
+      - - when_key_pressed: { key: "6" }
+        - broadcast: 记录成绩
   sprites:
     # ==========================================================
     # 视差层：层系数越大 → 移动越少（越远）
@@ -218,7 +231,6 @@ project:
                   - greater_than: { a: { x_position }, b: 240 }
               do:
                 - move_steps: 10
-          - broadcast: 敌人中弹
           - delete_this_clone: null
 
     # ==========================================================

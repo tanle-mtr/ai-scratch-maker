@@ -802,6 +802,82 @@ project:
       - set_variable:
           var: 结果
           value: 已重置
+    # ── 操作接线（原死帽：这些 API 广播只有接收帽、没人发）→ 按下面这些键触发 ──
+    #   1 → PK投票
+    - - when_key_pressed: { key: "1" }
+      - broadcast: PK投票
+    #   2 → 事件判胜负
+    - - when_key_pressed: { key: "2" }
+      - broadcast: 事件判胜负
+    #   3 → 事件推进
+    - - when_key_pressed: { key: "3" }
+      - broadcast: 事件推进
+    #   4 → 事件撤销
+    - - when_key_pressed: { key: "4" }
+      - broadcast: 事件撤销
+    #   5 → 亲传
+    - - when_key_pressed: { key: "5" }
+      - broadcast: 亲传
+    #   6 → 偶像出局
+    - - when_key_pressed: { key: "6" }
+      - broadcast: 偶像出局
+    #   7 → 决斗
+    - - when_key_pressed: { key: "7" }
+      - broadcast: 决斗
+    #   8 → 判UNO
+    - - when_key_pressed: { key: "8" }
+      - broadcast: 判UNO
+    #   9 → 判牌型
+    - - when_key_pressed: { key: "9" }
+      - broadcast: 判牌型
+    #   0 → 判胜负
+    - - when_key_pressed: { key: "0" }
+      - broadcast: 判胜负
+    #   q → 发牌
+    - - when_key_pressed: { key: "q" }
+      - broadcast: 发牌
+    #   w → 恢复竞选
+    - - when_key_pressed: { key: "w" }
+      - broadcast: 恢复竞选
+    #   e → 抽新月卡
+    - - when_key_pressed: { key: "e" }
+      - broadcast: 抽新月卡
+    #   r → 新局初始化
+    - - when_key_pressed: { key: "r" }
+      - broadcast: 新局初始化
+    #   t → 梦语结算
+    - - when_key_pressed: { key: "t" }
+      - broadcast: 梦语结算
+    #   y → 毒药调配
+    - - when_key_pressed: { key: "y" }
+      - broadcast: 毒药调配
+    #   u → 比大小
+    - - when_key_pressed: { key: "u" }
+      - broadcast: 比大小
+    #   i → 爪结算
+    - - when_key_pressed: { key: "i" }
+      - broadcast: 爪结算
+    #   o → 竞选计票
+    - - when_key_pressed: { key: "o" }
+      - broadcast: 竞选计票
+    #   p → 统计票
+    - - when_key_pressed: { key: "p" }
+      - broadcast: 统计票
+    #   a → 自爆
+    - - when_key_pressed: { key: "a" }
+      - broadcast: 自爆
+    #   s → 装载板子
+    - - when_key_pressed: { key: "s" }
+      - broadcast: 装载板子
+    #   d → 觉醒查验
+    - - when_key_pressed: { key: "d" }
+      - broadcast: 觉醒查验
+    #   f → 警长死亡
+    - - when_key_pressed: { key: "f" }
+      - broadcast: 警长死亡
+    #   g → 重置
+    - - when_key_pressed: { key: "g" }
+      - broadcast: 重置
   sprites:
   - name: 裁判
     x: 0

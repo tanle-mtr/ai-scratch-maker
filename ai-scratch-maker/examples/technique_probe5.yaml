@@ -179,7 +179,6 @@ project:
               - change_variable:
                   var: E_HP
                   by: { multiply: [ {var: rawDamage}, -1 ] }
-              - broadcast: 更新血条
               - if:
                   cond: { less_than: { a: {var: E_HP}, b: 1 } }
                   do:
@@ -216,7 +215,6 @@ project:
             message: 打拍
         - wait_until:
             cond: { greater_than: { a: { timer: null }, b: { multiply: [ {var: 拍数}, 0.5 ] } } }
-        - broadcast: 拍点
         - change_variable: { var: 拍数, by: 1 }
 
       # ==========================================================
@@ -320,6 +318,25 @@ project:
             do:
               - set_variable: { var: 品质, value: 3 }
 
+      # 操作接线（原死帽：这些广播只有接收帽、没人发）→ 数字键触发
+      - - when_key_pressed: { key: "1" }
+        - broadcast: 回到标题
+      - - when_key_pressed: { key: "2" }
+        - broadcast: 回合结算
+      - - when_key_pressed: { key: "3" }
+        - broadcast: 开始节拍
+      - - when_key_pressed: { key: "4" }
+        - broadcast: 打拍
+      - - when_key_pressed: { key: "5" }
+        - broadcast: 探索更新
+      - - when_key_pressed: { key: "6" }
+        - broadcast: 敌人决策
+      - - when_key_pressed: { key: "7" }
+        - broadcast: 磁力
+      - - when_key_pressed: { key: "8" }
+        - broadcast: 装备词条
+      - - when_key_pressed: { key: "9" }
+        - broadcast: 视线检查
   sprites:
     # ==========================================================
     # §45 开始按钮

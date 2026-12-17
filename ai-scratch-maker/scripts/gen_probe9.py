@@ -95,9 +95,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
          {"change_variable": {"var": "克隆计数", "by": -1}}],
         [{"when_green_flag_clicked": None},
          {"forever": {"do": [
-             {"if": {"cond": {"greater_than": [{"var": "克隆计数"}, 200]}, "do": [
-                 {"broadcast": {"message": "克隆过多"}},
-             ]}},
              {"wait": {"secs": 0.5}},
          ]}}],
     ],
@@ -287,7 +284,7 @@ stage_scripts = [
          {"broadcast": {"message": "开始游戏"}},
      ]}},
      {"if": {"cond": {"equals": [{"var": "当前选项"}, 3]}, "do": [
-         {"broadcast": {"message": "音效说明"}},
+         {"broadcast": {"message": "播放点击音"}},
      ]}}],
     # —— §77.4 键盘也能选：方向键移动 + 空格确认 ——
     [{"when_key_pressed": {"key": "right arrow"}},
@@ -317,8 +314,7 @@ stage_scripts = [
      {"broadcast": {"message": "角色登场"}}],
     # —— §79 受击反馈：顿帧 ——
     [{"when_receive": {"message": "受到攻击"}},
-     {"set_variable": {"var": "顿帧", "value": 6}},
-     {"broadcast": {"message": "顿帧开始"}}],
+     {"set_variable": {"var": "顿帧", "value": 6}}],
     # —— §81 节奏判定：Perfect / Good / Miss ——
     [{"when_receive": {"message": "判定请求"}},
      {"set_variable": {"var": "判定误差", "value": 0.12}},
@@ -340,12 +336,28 @@ stage_scripts = [
      {"if": {"cond": {"greater_than": [{"var": "连击"}, {"var": "最大连击"}]}, "do": [
          {"set_variable": {"var": "最大连击", "value": {"var": "连击"}}},
      ]}}],
+    [{"when_receive": {"message": "判定Good"}},
+     {"change_variable": {"var": "连击", "by": 1}},
+     {"if": {"cond": {"greater_than": [{"var": "连击"}, {"var": "最大连击"}]}, "do": [
+         {"set_variable": {"var": "最大连击", "value": {"var": "连击"}}},
+     ]}}],
     [{"when_receive": {"message": "判定Miss"}},
      {"set_variable": {"var": "连击", "value": 0}}],
     # —— §82 广播解耦示例：统一处理「敌人死亡」，订阅者各自响应 ——
     [{"when_receive": {"message": "敌人死亡"}},
      {"change_variable": {"var": "克隆计数", "by": -1}},
      {"broadcast": {"message": "分数增加"}}],
+    # —— §82.2 分数增加：订阅者（原来没人接）——
+    [{"when_receive": {"message": "分数增加"}},
+     {"change_variable": {"var": "分数", "by": 10}}],
+    # —— 操作接线（原死帽：这些广播只有接收帽没人发）→ 数字键触发 ——
+    [{"when_key_pressed": {"key": "1"}}, {"broadcast": {"message": "判定请求"}}],
+    [{"when_key_pressed": {"key": "2"}}, {"broadcast": {"message": "受到攻击"}}],
+    [{"when_key_pressed": {"key": "3"}}, {"broadcast": {"message": "打开主菜单"}}],
+    [{"when_key_pressed": {"key": "4"}}, {"broadcast": {"message": "播放平静"}}],
+    [{"when_key_pressed": {"key": "5"}}, {"broadcast": {"message": "生成克隆"}}],
+    [{"when_key_pressed": {"key": "6"}}, {"broadcast": {"message": "克隆销毁"}}],
+    [{"when_key_pressed": {"key": "7"}}, {"broadcast": {"message": "程序化旋律"}}],
 ]
 
 project = {
@@ -367,6 +379,7 @@ project = {
             "判定误差": 999,
             "连击": 0,
             "最大连击": 0,
+            "分数": 0,
         },
         "lists": {
             "菜单选项": ["开始游戏", "难度设置", "音效说明"],

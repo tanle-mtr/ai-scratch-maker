@@ -143,6 +143,13 @@ project:
             - add_to_list: { item: 0, list: 关节Y }
             - add_to_list: { item: 1, list: 关节类型 }
 
+      # 操作接线（原死帽：这些广播只有接收帽、没人发）→ 数字键触发
+      - - when_key_pressed: { key: "1" }
+        - broadcast: 建绳
+      - - when_key_pressed: { key: "2" }
+        - broadcast: 开火
+      - - when_key_pressed: { key: "3" }
+        - broadcast: 弹性碰撞演示
   sprites:
     # ==========================================================
     # §51 AABB 包围盒碰撞演示

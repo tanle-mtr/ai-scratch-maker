@@ -261,6 +261,14 @@ python scripts/refactor_ir.py examples/my_game.yaml
 
 ## 8. 可直接编译的样例
 
+> 编译器自动补两样东西，保证产物不是「只有接收帽、没人发」的死代码：
+> - **帧驱动**：只要有意图监听 `帧`（timer/lives/tween/combo…），自动在舞台补一条
+>   `绿旗 → forever { 广播 帧; wait 0.04 }`；
+> - **hotkeys**：spec 顶层写 `hotkeys: { "1": 开始游戏, "2": 命中 }`，编译成
+>   `when_key_pressed → broadcast` 的按键触发。
+>
+> 坑：YAML 1.1 里裸 `on:` 会被读成布尔 True（state_machine/list_sum 全拿不到事件名）——写 `"on":`。
+
 - 输入：`references/example-intent.yaml`（12 原语全覆盖）
 - 已编译产物：`examples/intent_demo.yaml`（320 行 / 91 积木，流程分 **100/100**）
   与 `examples/output/intent_demo.sb3`（133 块，四层校验 + 通用深网通过）

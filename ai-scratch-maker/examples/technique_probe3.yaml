@@ -62,6 +62,15 @@ project:
         - set_variable: { var: 玩家1x, value: { add: [ { x_position }, 250 ] } }
         - set_variable: { var: 玩家1y, value: { add: [ { y_position }, 250 ] } }
 
+      # 操作接线（原死帽：这些广播只有接收帽、没人发）→ 数字键触发
+      - - when_key_pressed: { key: "1" }
+        - broadcast: 开始演出
+      - - when_key_pressed: { key: "2" }
+        - broadcast: 开火
+      - - when_key_pressed: { key: "3" }
+        - broadcast: 同步位置
+      - - when_key_pressed: { key: "4" }
+        - broadcast: 演出
   sprites:
     # ==========================================================
     # 推箱子：网格存一条列表，推箱子要看「右边第二格」
@@ -139,7 +148,6 @@ project:
                   - greater_than: { a: { x_position }, b: 240 }
               do:
                 - move_steps: 15
-          - broadcast: 命中
           - delete_this_clone: null
 
     # ==========================================================

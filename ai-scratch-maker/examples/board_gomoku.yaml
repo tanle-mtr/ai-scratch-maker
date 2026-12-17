@@ -2,8 +2,8 @@ project:
   name: 五子棋示例
   stage:
     backdrops:
-    - name: 背景1
-      asset: assets/backdrop1.svg
+    - name: 棋盘
+      asset: assets/gomoku_board.svg
     variables:
       轮到: 1
       胜者: 0
@@ -2544,10 +2544,26 @@ project:
               index:
                 var: __k
               item: 0
+    # 操作接线（原死帽：落子 / 重开 没有发送者）—— 点棋盘落子，r 重开
+    - - when_stage_clicked: null
+      - set_variable: { var: 行, value: { round: [ { divide: [ { subtract: [ 128, { mouse_y: null } ] }, 32 ] } ] } }
+      - set_variable: { var: 列, value: { round: [ { divide: [ { add: [ { mouse_x: null }, 128 ] }, 32 ] } ] } }
+      - if:
+          cond:
+            and:
+              - greater_than: { a: { var: 行 }, b: -1 }
+              - less_than: { a: { var: 行 }, b: 9 }
+              - greater_than: { a: { var: 列 }, b: -1 }
+              - less_than: { a: { var: 列 }, b: 9 }
+          do:
+            - broadcast: 落子
+    - - when_key_pressed: { key: r }
+      - broadcast: 重开
   sprites:
   - name: 棋子
     x: 0
     y: 0
+    size: 240
     costumes:
     - name: dot
       asset: assets/dot.svg
@@ -2603,4 +2619,10 @@ project:
                     - 9
                   - var: 格列
                 - 1
+      - set_x: { x: { add: [ -128, { multiply: [ { var: 格列 }, 32 ] } ] } }
+      - set_y: { y: { subtract: [ 128, { multiply: [ { var: 格行 }, 32 ] } ] } }
+      - if:
+          cond: { equals: { a: { var: 自身值 }, b: 2 } }
+          do:
+            - set_effect: { effect: BRIGHTNESS, value: -100 }
       - show: null

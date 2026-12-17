@@ -414,10 +414,37 @@ def compile_intents(spec):
     for k, v in ctx["stage_lists"].items():
         ls.setdefault(k, v)
     ss = stage.setdefault("scripts", [])
+
+    # 帧驱动：只要有意图监听「帧」（timer/lives/tween/combo/dialogue…），
+    # 就自动补一条绿旗循环广播 帧 —— 否则这些意图永远不动（死帽）
+    def _listens_for(msg):
+        for sc in scripts:
+            if sc and isinstance(sc[0], dict):
+                wr = sc[0].get("when_receive")
+                if isinstance(wr, dict) and wr.get("message") == msg:
+                    return True
+        return False
+
+    if _listens_for("帧"):
+        ss.append([
+            {"when_green_flag_clicked": None},
+            {"forever": {"do": [
+                {"broadcast": {"message": "帧"}},
+                {"wait": {"secs": 0.04}},
+            ]}},
+        ])
+
+    # 演示按键：spec 顶层 hotkeys: { "1": 事件名 } → when_key_pressed → broadcast
+    for k, msg in (spec.get("hotkeys") or {}).items():
+        ss.append([
+            {"when_key_pressed": {"key": str(k)}},
+            {"broadcast": {"message": str(msg)}},
+        ])
+
     ss.extend(scripts)
     # 透传其它顶层声明（juice/animations/title_screen 等）
     for k, v in spec.items():
-        if k not in ("project", "intents"):
+        if k not in ("project", "intents", "hotkeys"):
             project[k] = v
     # 留一个生成标记：流程检查器据此识别「来自意图编译」而非手搓
     project["_generated_by"] = "compile_intent.py"

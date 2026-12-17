@@ -425,6 +425,43 @@ project:
       - set_variable:
           var: 结果
           value: 已重置
+    # ── 操作接线（原死帽：这些 API 广播只有接收帽、没人发）→ 按下面这些键触发 ──
+    #   1 → 后坐力
+    - - when_key_pressed: { key: "1" }
+      - broadcast: 后坐力
+    #   2 → 回合结算
+    - - when_key_pressed: { key: "2" }
+      - broadcast: 回合结算
+    #   3 → 圈推进
+    - - when_key_pressed: { key: "3" }
+      - broadcast: 圈推进
+    #   4 → 开火
+    - - when_key_pressed: { key: "4" }
+      - broadcast: 开火
+    #   5 → 怪物AI
+    - - when_key_pressed: { key: "5" }
+      - broadcast: 怪物AI
+    #   6 → 推进时间
+    - - when_key_pressed: { key: "6" }
+      - broadcast: 推进时间
+    #   7 → 搜刮
+    - - when_key_pressed: { key: "7" }
+      - broadcast: 搜刮
+    #   8 → 撤离
+    - - when_key_pressed: { key: "8" }
+      - broadcast: 撤离
+    #   9 → 放入收纳柜
+    - - when_key_pressed: { key: "9" }
+      - broadcast: 放入收纳柜
+    #   0 → 设模式
+    - - when_key_pressed: { key: "0" }
+      - broadcast: 设模式
+    #   q → 重置
+    - - when_key_pressed: { key: "q" }
+      - broadcast: 重置
+    #   w → 阵亡
+    - - when_key_pressed: { key: "w" }
+      - broadcast: 阵亡
   sprites:
   - name: 裁判
     x: 0

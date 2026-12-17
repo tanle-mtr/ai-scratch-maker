@@ -494,6 +494,28 @@ project:
       - set_variable:
           var: 结果
           value: 已重置
+    # ── 操作接线（原死帽：这些 API 广播只有接收帽、没人发）→ 按下面这些键触发 ──
+    #   1 → 算BPM
+    - - when_key_pressed: { key: "1" }
+      - broadcast: 算BPM
+    #   2 → 生成谱面
+    - - when_key_pressed: { key: "2" }
+      - broadcast: 生成谱面
+    #   3 → 判一击
+    - - when_key_pressed: { key: "3" }
+      - broadcast: 判一击
+    #   4 → 推进
+    - - when_key_pressed: { key: "4" }
+      - broadcast: 推进
+    #   5 → 长按抬手
+    - - when_key_pressed: { key: "5" }
+      - broadcast: 长按抬手
+    #   6 → 结算
+    - - when_key_pressed: { key: "6" }
+      - broadcast: 结算
+    #   7 → 重置
+    - - when_key_pressed: { key: "7" }
+      - broadcast: 重置
   sprites:
   - name: 裁判
     x: 0

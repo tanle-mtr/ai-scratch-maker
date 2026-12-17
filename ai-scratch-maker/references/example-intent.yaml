@@ -6,21 +6,51 @@ project:
     backdrops:
     - name: 背景
       asset: assets/backdrop1.svg
+    variables:
+      最后事件: ''
+    # 演示接线：把 7 个「输出事件」记到 最后事件（原死发）
+    scripts:
+    - - when_receive: {message: 过关}
+      - set_variable: {var: 最后事件, value: 过关}
+    - - when_receive: {message: 状态变化}
+      - set_variable: {var: 最后事件, value: 状态变化}
+    - - when_receive: {message: 处理一张}
+      - set_variable: {var: 最后事件, value: 处理一张}
+    - - when_receive: {message: 抽取完成}
+      - set_variable: {var: 最后事件, value: 抽取完成}
+    - - when_receive: {message: 抓到}
+      - set_variable: {var: 最后事件, value: 抓到}
+    - - when_receive: {message: 失败}
+      - set_variable: {var: 最后事件, value: 失败}
+    - - when_receive: {message: 升级}
+      - set_variable: {var: 最后事件, value: 升级}
 intents:
   - scoreboard: {variable: 分数, increment: 10, on_event: 命中, goal: 100, best: 最高分}
   - state_machine:
       variable: 游戏状态
       states:
-      - {name: 标题, on: 开始游戏, to: 1}
+      - {name: 标题, "on": 开始游戏, to: 1}
       - {name: 游戏}
-      - {name: 结算, on: 时间到, to: 2}
+      - {name: 结算, "on": 时间到, to: 2}
   - timer: {variable: 倒计时, duration: 60, on_zero: 时间到}
   - lives: {variable: 生命, on_hit: 受伤}
-  - list_sum: {list: 数字表, output: 总和, op: sum, on: 求和}
-  - list_traverse: {list: 手牌, item_var: 当前牌, do: [{broadcast: 处理一张}], on: 遍历手牌}
-  - random_pick: {list: 奖品, output: 抽中, on: 抽奖}
+  - list_sum: {list: 数字表, output: 总和, op: sum, "on": 求和}
+  - list_traverse: {list: 手牌, item_var: 当前牌, do: [{broadcast: 处理一张}], "on": 遍历手牌}
+  - random_pick: {list: 奖品, output: 抽中, "on": 抽奖}
   - collisions: {a_x: 猫x, a_y: 猫y, b_x: 鼠x, b_y: 鼠y, on_hit: 抓到}
   - tween_var: {variable: 镜头x, target: 玩家x, rate: 0.2}
   - level_up: {score_var: 分数, step: 10, difficulty: {下落速度: 1}}
   - combo: {variable: 连击, on_hit: 命中}
-  - dialogue: {lines: [你好, 第二句], on: 下一句}
+  - dialogue: {lines: [你好, 第二句], "on": 下一句}
+
+# 演示按键：compile_intent 会把它们编译成 when_key_pressed → broadcast
+hotkeys:
+  "1": 开始游戏
+  "2": 命中
+  "3": 受伤
+  "4": 求和
+  "5": 遍历手牌
+  "6": 抽奖
+  "7": 得分
+  "8": 下一句
+  "0": 重置
