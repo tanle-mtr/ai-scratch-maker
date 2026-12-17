@@ -228,6 +228,7 @@ cd ai-scratch-maker && bash scripts/verify_project.sh --jobs 4
 
 | 作品 | 类型 | 评级 | 说明 |
 |---|---|---|---|
+| `star_whack` | game | **S 4.80** | 星屑敲敲乐：星夜主题打地鼠（ImageGen 新素材，视觉分 7.5/10） |
 | `fruit_basket` | game | **S 4.75** | 接水果：计分 / 生命 / 关卡 / 结算 |
 | `star_catch` | game | **S 4.75** | 星空拾贝：夜间配色 + 缓动 |
 | `cat_mouse` | game | A 4.20 | 猫抓老鼠：分轴碰撞、按钮式菜单 |

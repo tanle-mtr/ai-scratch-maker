@@ -96,6 +96,17 @@ def _grade_png(m):
     return "decent", "有一定细节"
 
 
+
+def _is_glyph(cname, owner):
+    """系统生成的数字字形/标签（digit_display 展开），设计上就该简单，不算占位。"""
+    c = str(cname).strip()
+    if c.isdigit() and len(c) <= 2:
+        return True
+    if "标签" in c or c.startswith("label") or c.endswith("_标签"):
+        return True
+    return False
+
+
 def audit(sb3):
     with zipfile.ZipFile(sb3) as z:
         names = z.namelist()
@@ -128,14 +139,17 @@ def audit(sb3):
                 grade, why = _grade_png(m)
             else:
                 continue
+            if _is_glyph(cname, owner):
+                grade, why = "glyph", "数字字形/标签（digit_display 系统生成，非设计素材）"
             items.append({
                 "file": n, "owner": owner, "costume": cname,
                 "grade": grade, "why": why, **m,
             })
-    # 全局视觉分：被引用素材中 decent+ 占比 × 10
-    good = sum(1 for x in items if x["grade"] in ("decent", "rich"))
-    placeholders = [x for x in items if x["grade"] == "placeholder"]
-    visual_score = round(good / len(items) * 10, 1) if items else 0
+    # 全局视觉分：被引用「设计素材」中 decent+ 占比 × 10（字形/标签不计入分母）
+    design = [x for x in items if x["grade"] != "glyph"]
+    good = sum(1 for x in design if x["grade"] in ("decent", "rich"))
+    placeholders = [x for x in design if x["grade"] == "placeholder"]
+    visual_score = round(good / len(design) * 10, 1) if design else 0
     return {
         "sb3": sb3, "items": items, "visual_score": visual_score,
         "total_assets": len(items), "good_assets": good,
