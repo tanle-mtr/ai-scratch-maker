@@ -38,8 +38,9 @@ declare -A MAP=(
   [shooter_replicas]=shooter_replicas [towerdefense]=tower-defense
   [strategy_replicas]=strategy_replicas
   [fruit_basket]=fruit_basket [cat_mouse]=cat_mouse [whack_a_mole]=whack_a_mole
+  [turbowarp_ext]=turbowarp_ext
 )
-KEYS="quiz match3 shooter edu story platformer metro metro_drive multiplayer 3d firstperson board ato ui_kit math card music rhythm rhythm_replicas shooter_replicas towerdefense strategy_replicas fruit_basket cat_mouse whack_a_mole"
+KEYS="quiz match3 shooter edu story platformer metro metro_drive multiplayer 3d firstperson board ato ui_kit math card music rhythm rhythm_replicas shooter_replicas towerdefense strategy_replicas fruit_basket cat_mouse whack_a_mole turbowarp_ext"
 
 tmpdir=$(mktemp -d)
 mkdir -p "$tmpdir/generic"

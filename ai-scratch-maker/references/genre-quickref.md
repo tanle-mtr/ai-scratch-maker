@@ -1,6 +1,6 @@
 # 题材速查卡（Genre Quick-Reference）
 
-> 把 41 册手册（§1–§529）压成「做某题材先翻哪几节 + 必做 + 必避坑」。
+> 把 42 册手册（§1–§542）压成「做某题材先翻哪几节 + 必做 + 必避坑」。
 > 完整内容看 `references/handbook-index.md` 对应段落；本卡只给「出活必需」的最小集。
 > 复用范例：平台跳跃 `examples/platformer.yaml`（物理/手感）、打地鼠 `examples/whack_a_mole.yaml`（动作/计时）、接水果 `examples/fruit_basket.yaml`（计分/命）。
 

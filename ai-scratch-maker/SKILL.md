@@ -1,6 +1,6 @@
 ---
 name: ai-scratch-maker
-version: 0.23.0
+version: 0.24.0
 description: >
   让 AI 生成高质量 Scratch 3.0 作品（.sb3）。AI 不直接写 sb3，而是编写「中间表示（IR）」，
   由本 skill 的序列化器编译成合法 project.json + 素材并打包。核心工作流是
@@ -121,6 +121,13 @@ UI 矢量五层体积感 / 音效四层响度——**技术完整但观感拉胯
 - 有现成真实素材优先 `python scripts/asset_pack.py search <关键词>`（§C6），
   IR 写 `asset: community:<id>`。
 - 首页/聊天框/数字牌面可用 `scripts/make_ui_assets.py`。
+- AI 手里只有 SVG 字符串 / base64 / data URL / 网络图时：
+  `python scripts/image_to_asset.py --name <名> --source <来源> --out examples/assets/<名>.svg|png`
+  落成合规素材（**铁律17 硬闸**拦截 `<text>/<filter>/<mask>` 等）。
+- 用户要 **60 帧 / 加速模式 / 无限克隆 / 自定义舞台尺寸 / TurboWarp 自定义扩展**时，
+  读第四十二册 `references/turbowarp-extensions.md`（§530–§542），
+  IR 顶层写 `project.turbowarp` 与 `project.custom_extensions`，
+  扩展积木统一写 `extension_block` 伪积木；配套示例 `examples/turbowarp_ext.yaml`。
 
 **3 · 编译**（`--workdir` 必填，否则会在仓库里留 `_proj` 目录）
 ```bash
@@ -203,7 +210,7 @@ bash scripts/verify_project.sh --only-advisory   # 只跑阶段6 建议层（秒
 | 画面糙 / 配色被拦 | `references/quality-checklist.md`、`references/hard-requirements.md` |
 | 不知道某题材怎么写 | `references/genre-quickref.md`（11 类速查）、`references/ir-patterns.md` |
 | 反复踩同一个坑 | `references/failure-modes.md`（易错→正确写法 + 已知误报 + 既有欠债清单） |
-| 41 册手册某册在讲什么 | `references/handbook-index.md`（§1–§529 + §C1–§C7） |
+| 42 册手册某册在讲什么 | `references/handbook-index.md`（§1–§542 + §C1–§C7） |
 | 铁律全文（29 条） | `references/hard-requirements.md` |
 | 端到端可复现命令链 | `references/golden-path.md` |
 | 创作方法论 / 网络秘诀 / 三范例对照 | `references/creation-playbook.md` |

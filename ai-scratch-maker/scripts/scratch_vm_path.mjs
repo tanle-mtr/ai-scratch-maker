@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import zlib from "node:zlib";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -47,6 +48,33 @@ export function findScratchParser(vmPath) {
 export function loadScratchVM(vmPath) {
   const mod = require(vmPath);
   return mod.VirtualMachine || mod.default || mod;
+}
+
+/**
+ * 工程是否含 TurboWarp 自定义扩展（project.json 的 extensionURLs 非空）。
+ * 这类工程在无头 scratch-vm 里加载会抛 `Worker is not defined`（无浏览器 Worker），
+ * 属环境限制而非产物错误，各校验脚本应统一跳过（由 turbowarp_ext_behavior_check 负责断言）。
+ * 单一判定函数供 validate_runtime / boot_smoke 复用，避免两处清单漂移。
+ */
+export function hasCustomExtensions(buf) {
+  try {
+    let i = 0;
+    while (i + 4 <= buf.length && buf.readUInt32LE(i) === 0x04034b50) {
+      const method = buf.readUInt16LE(i + 8);
+      const csize = buf.readUInt32LE(i + 18);
+      const nameLen = buf.readUInt16LE(i + 26);
+      const extraLen = buf.readUInt16LE(i + 28);
+      const name = buf.slice(i + 30, i + 30 + nameLen).toString("utf8");
+      const start = i + 30 + nameLen + extraLen;
+      if (name === "project.json") {
+        const raw = buf.slice(start, start + csize);
+        const json = JSON.parse((method === 8 ? zlib.inflateRawSync(raw) : raw).toString("utf8"));
+        return Object.keys(json.extensionURLs || {}).length > 0;
+      }
+      i = start + csize;
+    }
+  } catch { /* ignore：不是 zip / 读不懂时一律当「没有」，不误伤普通作品 */ }
+  return false;
 }
 
 export function skipMessage(tag, hint) {

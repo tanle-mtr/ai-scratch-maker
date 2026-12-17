@@ -86,7 +86,12 @@ deploy-tools/
 └── verify_all_envs.py       # 核对各环境安装完整性与关键文件
 ```
 
-`references/handbook-index.md` 是手册索引入口，共 **41 册**（§1–§529）+ 社区补编（§C1–§C7）。
+`references/handbook-index.md` 是手册索引入口，共 **42 册**（§1–§542）+ 社区补编（§C1–§C7）。
+
+TurboWarp 专属能力（60 帧 / 加速模式 / 无限克隆 / 自定义舞台尺寸 / 自定义扩展）见
+第四十二册 `references/turbowarp-extensions.md`。IR 顶层写 `project.turbowarp` 与
+`project.custom_extensions`，示例 `examples/turbowarp_ext.yaml`（编译后须用 TurboWarp 打开）。
+AI 手里的 SVG 字符串 / base64 / 网络图可用 `scripts/image_to_asset.py` 落成合规素材。
 
 ---
 

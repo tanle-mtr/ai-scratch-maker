@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import os
+from urllib.parse import quote as _url_quote
 import re
 import shutil
 import struct
@@ -152,6 +153,11 @@ class Builder(object):
         self.spec = spec
         self.assets_src = assets_src
         self.extensions = set()
+        # TurboWarp 扩展：已注册 ID、ID->URL（写进 extensionURLs）、ID->JS 源码（内嵌入 zip）
+        self.custom_ext_ids = set()
+        self.extension_urls = {}
+        self.extension_sources = {}
+        self.tw_config = {}          # project.turbowarp 规范化配置
         self.broadcasts_used = {}   # 广播名字 -> id
         self.warnings = []
         # 会静默改变程序逻辑的问题：默认**阻止交付**（--lenient 可放宽）。
@@ -181,6 +187,9 @@ class Builder(object):
         aliases = self.spec.get("aliases") or {}
         if name in aliases:
             return aliases[name]
+        # TurboWarp 自定义扩展伪积木（真实 opcode 由 build_expr/_make_extension_block 拼出）
+        if name == "extension_block":
+            return name
         raise ValueError(
             "未知积木名 %r。请查 references/blocks.md 的友好名表，或 references/blocks-spec.json 的 blocks 键。"
             % name)
@@ -385,6 +394,10 @@ class Builder(object):
         """把 reporter/boolean 表达式编译成积木，返回 block id。"""
         if not isinstance(raw, dict):
             raise ValueError("无法把 %r 当作表达式编译" % (raw,))
+        # TurboWarp 自定义扩展积木：真实 opcode = <扩展ID>_<opcode>，不在官方 spec 里，
+        # 所以走专用构造分支（不查 spec / 不做别名解析）。
+        if "extension_block" in raw:
+            return self._make_extension_block(raw["extension_block"], tctx, parent_id)
         if "var" in raw:
             # 变量读取器：sb3 里变量名放在 fields.VARIABLE
             name = str(raw["var"])
@@ -430,6 +443,46 @@ class Builder(object):
 
         op = self.resolve_opcode(fname)
         return self.make_block(op, val, tctx, x=0, y=0, parent_id=parent_id)
+
+    def _make_extension_block(self, cfg, tctx, parent_id):
+        """构造 TurboWarp 自定义扩展积木。
+
+        cfg 形如：
+          {extension: "myext", opcode: "shout", inputs: {MESSAGE: "你好"},
+           kind: "statement"|"reporter"|"boolean", fields: {...}}
+        真实 opcode = "<extension>_<opcode>"（TurboWarp 约定）。
+        inputs 的值可以是标量或子表达式积木；字段按 [值, null] 写入。
+        """
+        if not isinstance(cfg, dict):
+            raise ValueError("extension_block 必须是 {extension:..., opcode:...} 对象")
+        ext = str(cfg.get("extension") or "")
+        op = str(cfg.get("opcode") or "")
+        if not ext or not op:
+            raise ValueError("extension_block 必须同时写明 extension（扩展ID）与 opcode")
+        if ext not in self.custom_ext_ids:
+            raise ValueError("extension_block 引用了未注册的扩展 %r；请先在 project.custom_extensions 声明" % ext)
+        kind = cfg.get("kind") or "statement"
+        if kind not in ("statement", "reporter", "boolean"):
+            raise ValueError("extension_block.kind 必须是 statement/reporter/boolean")
+        opcode = "%s_%s" % (ext, op)
+        self.extensions.add(ext)
+        bid = self._next_id()
+        inputs = {}
+        for iname, val in (cfg.get("inputs") or {}).items():
+            if isinstance(val, dict):
+                inputs[str(iname)] = [2, self.build_expr(val, tctx, parent_id=bid)]
+            else:
+                inputs[str(iname)] = self.encode_literal("any", val)
+        fields = {str(k): [str(v), None] for k, v in (cfg.get("fields") or {}).items()}
+        block = {
+            "opcode": opcode,
+            "next": None, "parent": parent_id,
+            "inputs": inputs, "fields": fields,
+            "shadow": kind != "statement",
+            "topLevel": parent_id is None,
+        }
+        self.blocks[bid] = block
+        return bid
 
     # ------------------------------------------------------------------ #
     # 未知键检查（防止静默失效）
@@ -864,9 +917,16 @@ class Builder(object):
         cy = y
         for blk in items:
             fname, val = self._split_block(blk)
-            op = self.resolve_opcode(fname)
-            bid = self.make_block(op, val, tctx, x=x, y=cy,
-                                  parent_id=(parent_id if prev is None else prev))
+            cur_parent = parent_id if prev is None else prev
+            # 自定义扩展积木走专用构造（真实 opcode 不在官方 spec 里）
+            if fname == "extension_block":
+                bid = self._make_extension_block(val, tctx, cur_parent)
+                if self.blocks[bid].get("topLevel"):
+                    self.blocks[bid]["x"] = x
+                    self.blocks[bid]["y"] = cy
+            else:
+                op = self.resolve_opcode(fname)
+                bid = self.make_block(op, val, tctx, x=x, y=cy, parent_id=cur_parent)
             if first is None:
                 first = bid
             if prev is not None:
@@ -1341,6 +1401,27 @@ class Builder(object):
         for ext in (p.get("extensions") or []):
             self.extensions.add(ext)
 
+        # --- TurboWarp 自定义扩展（校验已在 ir_schema 完成，这里只做规范化序列化）---
+        # 复制自有代码思路，与 scforge 兼容但不复用其实现（许可边界）。
+        tw_alias = {"framerate": "fps"}
+        for ext_id, cfg in (p.get("custom_extensions") or {}).items():
+            ext_id = str(ext_id)
+            self.custom_ext_ids.add(ext_id)
+            self.extensions.add(ext_id)   # extensions 数组必须声明，否则 VM 报 Unknown extension
+            if cfg.get("url"):
+                url = str(cfg["url"])
+            else:
+                js = str(cfg.get("js") or "")
+                url = "data:text/javascript;charset=utf-8," + _url_quote(js, safe="")
+                self.extension_sources[ext_id] = js
+            self.extension_urls[ext_id] = url
+
+        # --- TurboWarp 项目配置（舞台备注里的 _twconfig_ 注释）---
+        tw = {}
+        for k, v in (p.get("turbowarp") or {}).items():
+            tw[tw_alias.get(k, k)] = v
+        self.tw_config = tw
+
         targets_tmp = []
         stage = p.get("stage")
         if stage is None:
@@ -1356,6 +1437,23 @@ class Builder(object):
 
         stage_target["broadcasts"] = {n: n for n in self.broadcasts_used}
 
+        # TurboWarp 项目配置写成舞台上的一条悬空注释（blockId=null）。
+        # TurboWarp 打开工程时读取备注里以 " // _twconfig_" 结尾的那行 JSON，
+        # 从而恢复 60 帧 / 加速模式 / 无限克隆 / 自定义舞台尺寸等设置。
+        if self.tw_config:
+            opts = json.dumps(self.tw_config, ensure_ascii=True, separators=(",", ":"))
+            text = (
+                "Configuration for https://turbowarp.org/\n"
+                "You can move, resize, and minimize this comment, but don't edit it by hand. "
+                "This comment can be deleted to remove the stored settings.\n"
+                + opts + " // _twconfig_"
+            )
+            cid = gen_id()
+            stage_target.setdefault("comments", {})[cid] = {
+                "blockId": None, "text": text, "minimized": False,
+                "x": 50, "y": 50, "width": 350, "height": 150,
+            }
+
         # 屏幕上的读数（变量/列表监视器）
         monitors = []
         for m in (stage.get("monitors") or []):
@@ -1370,6 +1468,11 @@ class Builder(object):
             "meta": {"semver": "3.0.0", "vm": "0.2.0-prerelease",
                      "agent": "ai-scratch-maker/0.2"},
         }
+        # 只写本次真正用到的扩展 URL（声明了但没用到的不污染工程）
+        used_urls = {k: v for k, v in self.extension_urls.items() if k in self.extensions}
+        if used_urls:
+            project["extensionURLs"] = used_urls
+
         os.makedirs(workdir, exist_ok=True)
         with open(os.path.join(workdir, "project.json"), "w", encoding="utf-8") as f:
             json.dump(project, f, ensure_ascii=True)
@@ -1387,10 +1490,18 @@ class Builder(object):
                     emitted.add(fn)
         if os.path.exists(out_sb3):
             os.remove(out_sb3)
+        # ZIP_STORED 是 Scratch 惯例；但内嵌的扩展 JS 是文本，用 DEFLATED 压一下更省体积。
+        # 注意 Scratch 对压缩方式不敏感，project.json 仍保持 STORED 以兼容旧解析习惯。
         with zipfile.ZipFile(out_sb3, "w", zipfile.ZIP_STORED) as z:
             z.write(os.path.join(workdir, "project.json"), "project.json")
             for fn in sorted(emitted):
                 z.write(os.path.join(workdir, fn), fn)
+            # 内嵌扩展 JS 同时放进 zip（data URL 之外保留一份可读源码，方便查看/修改），
+            # 且只有本次真正用到的扩展才写入。
+            for ext_id, js in sorted(self.extension_sources.items()):
+                if ext_id in self.extensions:
+                    z.writestr("extensions/%s.js" % ext_id, js.encode("utf-8"),
+                               compress_type=zipfile.ZIP_DEFLATED)
         return project
 
 

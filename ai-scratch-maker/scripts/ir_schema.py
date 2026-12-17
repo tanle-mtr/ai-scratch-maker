@@ -19,6 +19,81 @@ HAT_OPCODES = {
 
 CLOUD_LIMIT = 10
 
+# 自定义扩展积木的伪积木名（真实 opcode 由 IR 的 extension_id + opcode 拼出）。
+# 只放行这一个固定名字，而不是放行任意未知积木——避免给拼写错误开后门。
+EXTENSION_BLOCK_PSEUDO = "extension_block"
+
+# TurboWarp 项目配置：project.turbowarp 允许的键与取值范围。
+# 与 scforge（第三方项目，作者「幻方者」）的 _twconfig_ 格式兼容，但本实现是
+# ai-scratch-maker 自有代码，未复制其源码（许可边界见 THIRD-PARTY-NOTICES.md）。
+TW_BOOL_KEYS = ("turbo", "interpolation", "hq", "fencing", "misc_limits")
+TW_INT_KEYS = ("width", "height", "max_clones")
+TW_ALIASES = {"framerate": "fps"}   # 友好别名 → 规范键
+
+
+def _check_turbowarp(tw, errs, marks, p):
+    """校验 project.turbowarp；返回规范化后的配置 dict（报错时返回 {}）。"""
+    if tw is None:
+        return {}
+    if not isinstance(tw, dict):
+        errs.append("project.turbowarp 必须是对象（{fps: 60, turbo: true, ...}）")
+        return {}
+    out = {}
+    for k, v in tw.items():
+        key = TW_ALIASES.get(k, k)
+        if key not in set(TW_BOOL_KEYS) | set(TW_INT_KEYS) | {"fps"}:
+            errs.append("project.turbowarp.%s: 未知配置项（允许 fps/turbo/interpolation/hq/"
+                        "width/height/max_clones/fencing/misc_limits）" % k)
+            continue
+        if key in TW_BOOL_KEYS:
+            if not isinstance(v, bool):
+                errs.append("project.turbowarp.%s: 必须是 true/false，实为 %r" % (k, v))
+            else:
+                out[key] = v
+        elif key == "fps":
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 or v > 250:
+                errs.append("project.turbowarp.%s: 必须是 0..250 的数字（0=跟随刷新率），实为 %r" % (k, v))
+            else:
+                out["fps"] = v
+        else:  # 整数尺寸/克隆上限
+            if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+                errs.append("project.turbowarp.%s: 必须是非负整数，实为 %r" % (k, v))
+            elif key in ("width", "height") and v == 0:
+                errs.append("project.turbowarp.%s: 宽高必须 >= 1" % k)
+            else:
+                out[key] = v
+    return out
+
+
+def _check_custom_extensions(exts, errs):
+    """校验 project.custom_extensions：{id: {url: ...} 或 {js: ...}}。"""
+    if exts is None:
+        return {}
+    if not isinstance(exts, dict):
+        errs.append("project.custom_extensions 必须是对象（{扩展ID: {url: ...} 或 {js: ...}}）")
+        return {}
+    import re as _re
+    for ext_id, cfg in exts.items():
+        if not _re.fullmatch(r"[A-Za-z0-9]+", str(ext_id)):
+            errs.append("project.custom_extensions 的 ID %r 非法：只能用字母和数字（TurboWarp 限制）" % ext_id)
+            continue
+        if not isinstance(cfg, dict):
+            errs.append("project.custom_extensions.%s: 必须是 {url: ...} 或 {js: ...} 对象" % ext_id)
+            continue
+        has_url = bool(cfg.get("url"))
+        has_js = bool(cfg.get("js"))
+        if has_url == has_js:
+            errs.append("project.custom_extensions.%s: 必须且只能提供 url 或 js 之一"
+                        "（url=远程脚本，js=内嵌源码自包含）" % ext_id)
+            continue
+        if has_url:
+            url = str(cfg["url"])
+            if not url.startswith(("http://", "https://")):
+                errs.append("project.custom_extensions.%s.url: 必须是 http:// 或 https:// 开头" % ext_id)
+        else:
+            if not isinstance(cfg["js"], str) or not cfg["js"].strip():
+                errs.append("project.custom_extensions.%s.js: 源码不能为空" % ext_id)
+
 
 def load_spec(path):
     with open(path, encoding="utf-8") as f:
@@ -101,6 +176,9 @@ def _resolve(name, spec):
     # 真实积木，校验阶段必须放行，否则含这些写法的作品（如 cat_mouse）会被误判未知积木。
     if name in PSEUDO_BLOCKS:
         return name
+    # 自定义扩展积木（TurboWarp）：统一用 extension_block 伪积木名，构建器按参数拼 opcode。
+    if name == EXTENSION_BLOCK_PSEUDO:
+        return name
     return None
 
 
@@ -151,6 +229,10 @@ def _walk_blocks(items, spec, path, errs, require_hat=False, marks=None, known=N
         if opcode in ("procedures_definition", "procedures_prototype"):
             errs.append("%s%s[%d]: 请改用 target.procedures 声明自定义积木" % (pre, path, i))
             continue
+        # 自定义扩展积木：inputs 是「输入名->值」，不当积木名遍历
+        if name == EXTENSION_BLOCK_PSEUDO:
+            _check_extension_block(val, "%s[%d]" % (path, i), errs, marks)
+            continue
         # 递归子栈（子栈里的块不需要是帽子积木）
         if isinstance(val, dict):
             for key in ("do", "else"):
@@ -180,10 +262,29 @@ def _looks_like_block(node, spec):
     return False
 
 
+def _check_extension_block(cfg, path, errs, marks=None):
+    """校验 TurboWarp 自定义扩展积木的参数（不查官方 spec）。"""
+    if not isinstance(cfg, dict):
+        errs.append("%s: extension_block 必须是 {extension, opcode, ...} 对象" % path)
+        return
+    if not cfg.get("extension") or not cfg.get("opcode"):
+        errs.append("%s: extension_block 必须写明 extension（扩展ID）和 opcode" % path)
+    kind = cfg.get("kind", "statement")
+    if kind not in ("statement", "reporter", "boolean"):
+        errs.append("%s: extension_block.kind 必须是 statement/reporter/boolean" % path)
+    if not isinstance(cfg.get("inputs", {}), dict):
+        errs.append("%s: extension_block.inputs 必须是 {输入名: 值} 对象" % path)
+
+
 def _walk_expr(node, spec, path, errs, marks=None, known=None):
     """遍历表达式（嵌套积木）。"""
     if isinstance(node, dict):
         if "var" in node or "list" in node:
+            return
+        # 自定义扩展积木的 inputs 是「输入名 -> 值」映射，不是积木名；
+        # 交给 _check_extension_block 校验，避免把 MESSAGE 当成积木名误报。
+        if "extension_block" in node:
+            _check_extension_block(node["extension_block"], path, errs, marks)
             return
         name, val = _split_block(node)
         if name is None:
@@ -295,6 +396,12 @@ def validate_ir(ir, spec=None, marks=None):
         return ["project 必须是对象"]
     if "stage" not in p and "sprites" not in p:
         errs.append("project 至少需要 stage 或 sprites 之一")
+
+    # TurboWarp 扩展配置：校验先行，非法配置不流到构建器。
+    if "turbowarp" in p:
+        _check_turbowarp(p["turbowarp"], errs, marks, p)
+    if "custom_extensions" in p:
+        _check_custom_extensions(p["custom_extensions"], errs)
 
     if spec is None:
         here = os.path.dirname(os.path.abspath(__file__))

@@ -1,0 +1,44 @@
+# TurboWarp 自定义扩展 + 项目配置示例
+# 编译：python scripts/build_sb3.py --ir examples/turbowarp_ext.yaml \
+#        --out examples/output/turbowarp_ext.sb3 --workdir <临时目录>
+# 打开：生成工程需用 TurboWarp（自定义扩展工程不能上 Scratch 官网）
+project:
+  name: TurboWarp 扩展示例
+  # 60 帧 + 加速 + 高画质 + 无限克隆 + 自定义舞台尺寸
+  turbowarp:
+    fps: 60
+    turbo: true
+    hq: true
+    max_clones: 9999999999
+    width: 640
+    height: 360
+  # 扩展 JS 内嵌进 sb3（自包含，无需起 HTTP 服务）
+  custom_extensions:
+    demoext:
+      js: |
+        class DemoExt {
+          getInfo() {
+            return {
+              id: 'demoext', name: 'Demo Ext',
+              blocks: [
+                { opcode: 'shout', blockType: Scratch.BlockType.COMMAND, text: '喊出 [MESSAGE]' },
+                { opcode: 'lucky', blockType: Scratch.BlockType.REPORTER, text: '幸运数字' }
+              ]
+            };
+          }
+          shout(args) { console.log('DEMOEXT_SHOUT:' + args.MESSAGE); }
+          lucky() { return 77; }
+        }
+        Scratch.extensions.register(new DemoExt());
+  stage:
+    backdrops:
+    - name: 背景
+      asset: assets/backdrop1.svg
+    variables:
+      幸运: 0
+      "☁ 得分": {value: 0, cloud: true}
+    scripts:
+    - - when_green_flag_clicked:
+      - extension_block: {extension: demoext, opcode: shout, inputs: {MESSAGE: 你好}}
+      - set_variable: {var: 幸运, value: {extension_block: {extension: demoext, opcode: lucky, kind: reporter}}}
+      - change_variable: {var: "☁ 得分", value: 1}

@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { findScratchVM, loadScratchVM, skipMessage } from "./scratch_vm_path.mjs";
+import { findScratchVM, loadScratchVM, skipMessage, hasCustomExtensions } from "./scratch_vm_path.mjs";
 
 const vmPath = findScratchVM();
 if (!vmPath) { console.error(skipMessage("SKIP_BOOT_SMOKE")); process.exit(0); }
@@ -93,10 +93,17 @@ function stepN(vm, n) {
 }
 
 const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sb3")).sort();
-let pass = 0, fail = 0;
+let pass = 0, fail = 0, skipped = 0;
 const fails = [];
 for (const f of files) {
   const p = path.join(dir, f);
+  // TurboWarp 自定义扩展需浏览器 Worker 加载，无头 VM 会抛 ReferenceError。
+  // 这是环境限制不是产物错误：跳过并由 turbowarp_ext_behavior_check.mjs 结构断言兜底。
+  if (hasCustomExtensions(fs.readFileSync(p))) {
+    skipped++;
+    console.log("SKIP " + f.padEnd(34) + "自定义扩展需 TurboWarp 浏览器");
+    continue;
+  }
   let ok = true, why = "";
   try {
     const vm = new VirtualMachine();
@@ -133,7 +140,7 @@ for (const f of files) {
 }
 
 console.log("--------------------------------------------------");
-console.log(`启动冒烟 ${files.length} 个 | PASS=${pass} FAIL=${fail}`);
+console.log(`启动冒烟 ${files.length} 个 | PASS=${pass} FAIL=${fail} SKIP=${skipped}`);
 if (fail) {
   console.error("BOOT_SMOKE_FAIL " + fails.map((x) => x[0]).join(","));
   process.exit(1);

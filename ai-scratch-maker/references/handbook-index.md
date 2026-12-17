@@ -1,10 +1,10 @@
-# 四十一册手册索引与详细摘要（§1–§529）
+# 四十二册手册索引与详细摘要（§1–§542）
 
 > 本文件由 SKILL.md 拆出，**按需加载**：SKILL.md 只保留一张紧凑索引表，
 > 需要某册的要点清单时再打开本文件对应段落。
 
 > 补充册（社区作品提炼 / 素材包）编号为 §C1–§C6，见
-> `community-techniques.md` 与 `community-asset-pack.md`，不与 §1–§529 冲突。
+> `community-techniques.md` 与 `community-asset-pack.md`，不与 §1–§542 冲突。
 
 ---
 
@@ -944,6 +944,28 @@
 > 规格表 `examples/strategy_replicas.quality.json`（门禁 **9/9 优秀**）、
 > `scripts/strategy_replicas_behavior_check.mjs` → **`STRATEGY_REPLICAS_LOGIC_OK`**（24 组断言），
 > 评分卡 **A 4.45**，已接入全量回归（**21 项**）。
+
+---
+
+**第四十二册 `references/turbowarp-extensions.md`（§530–§542）—— TurboWarp 扩展与项目配置**
+
+> 能力设计参考社区工具 scforge（作者「幻方者」），**实现全为 ai-scratch-maker 自有代码**，
+> 未复制其源码、原包未随本 skill 分发（许可红线见 §542）。
+
+- **§530 平台边界**：60 帧 / 加速 / 无限克隆 / 自定义舞台尺寸 / 自定义扩展，Scratch 官网不支持、TurboWarp 支持。
+- **§531–§535 `project.turbowarp`**：`fps`(0..250) / `turbo` / `interpolation` / `hq` /
+  `width` / `height` / `max_clones` / `fencing` / `misc_limits`；先校验再构建，未知键直接拒；
+  实现原理是舞台备注里的 `_twconfig_` 注释（**末尾后缀不能丢**）；改尺寸必须同时换背景。
+- **§536–§538 自定义扩展**：`project.custom_extensions` 的 `js`（内嵌自包含）与 `url`（远程）
+  二选一；扩展 ID 只能字母数字；真实 opcode = `<扩展ID>_<opcode>`；
+  统一用 `extension_block` 伪积木写（**不放行任意未知积木名，避免拼写错误静默失效**）；
+  产物含 `extensionURLs`(data URL) + zip 内 `extensions/<id>.js` 可读源码。
+- **§539 运行时校验 SKIP**：无头 VM 无 `Worker`，含扩展工程 L4 自动 SKIP（环境限制非产物错误），
+  靠 L1–L3 + `turbowarp_ext_behavior_check.mjs`（14 断言）兜底。**不要为凑全绿去掉 SKIP**。
+- **§540 多来源图片工具**：`scripts/image_to_asset.py` 把 SVG 字符串 / base64 / data URL /
+  网络 URL / 本地路径落成合规素材；**铁律17 硬闸**拦截 `<text>/<filter>/<mask>/...`。
+- **§541–§542 验收与许可边界**：配套 `examples/turbowarp_ext.yaml`，标志 `TURBOWARP_EXT_LOGIC_OK`；
+  **学思路可以，搬代码要授权**。
 
 **专项深入教程（把第九册里最稀缺的两条挖到底）**
 

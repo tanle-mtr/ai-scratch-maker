@@ -122,8 +122,11 @@ for f in "$OUT"/*.sb3; do
   # L3 parser
   if node scripts/validate_parser.mjs "$f" 2>/dev/null | grep -q "PARSER_OK"; then
     l3=$((l3+1)); else l3f="$l3f $base"; fi
-  # L4 runtime
-  if [ -f "$pj" ] && node scripts/validate_runtime.mjs "$pj" 2>/dev/null | grep -q "RUNTIME_OK"; then
+  # L4 runtime：SKIP_RUNTIME（无 scratch-vm / 自定义扩展需浏览器 Worker）
+  # 属于「环境不支持」而非产物错误，与缺 VM 时的跳过语义一致，计入通过。
+  # 自定义扩展工程由 turbowarp_ext_behavior_check.mjs 的结构断言兜底。
+  rt_out=$(node scripts/validate_runtime.mjs "$pj" 2>&1)
+  if echo "$rt_out" | grep -q "RUNTIME_OK\|SKIP_RUNTIME"; then
     l4=$((l4+1)); else l4f="$l4f $base"; fi
 done
 echo "  L1 结构: $l1/$n  ${l1f:+失败:$l1f}"

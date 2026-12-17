@@ -9,6 +9,7 @@
 import fs from "fs";
 import { createRequire } from "module";
 import { findScratchVM, loadScratchVM, skipMessage } from "./scratch_vm_path.mjs";
+// 自定义扩展判定复用共享 helper（与 boot_smoke 同源，避免两处漂移）
 
 const require = createRequire(import.meta.url);
 
@@ -33,6 +34,17 @@ if (!projPath) {
 }
 
 const json = JSON.parse(fs.readFileSync(projPath, "utf8"));
+
+// TurboWarp 自定义扩展：无头 scratch-vm 会用 Worker 加载 data URL 扩展脚本，
+// 而 Node 环境没有 Worker → loadProject 抛 ReferenceError。这不是产物错误：
+// 工程本身在 TurboWarp 浏览器里能正常加载。按「环境不支持」语义 SKIP，
+// 由 L1-L3 结构/schema/parser 校验 + turbowarp_ext_behavior_check.mjs 负责断言。
+const customExts = Object.keys(json.extensionURLs || {});
+if (customExts.length) {
+  console.error("SKIP_RUNTIME 自定义扩展需 TurboWarp 浏览器加载（无头 VM 无 Worker）："
+    + customExts.join(", "));
+  process.exit(0);
+}
 
 (async () => {
   const vm = new VirtualMachine();
