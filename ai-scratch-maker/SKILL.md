@@ -1,6 +1,6 @@
 ---
 name: ai-scratch-maker
-version: 0.25.0
+version: 0.26.0
 description: >
   让 AI 生成高质量 Scratch 3.0 作品（.sb3）。AI 不直接写 sb3，而是编写「中间表示（IR）」，
   由本 skill 的序列化器编译成合法 project.json + 素材并打包。核心工作流是
@@ -91,6 +91,19 @@ juice:
 用 `scripts/slice_sheet.py` 切出单帧再接 IR。完整写法与约束见 `references/ir-patterns.md` P9。
 
 ---
+
+## ⚠️ 先认清：分数会骗人
+
+**scorecard 的 A/S 级大量是刷出来的**（59 个作品审计，仅 5 个可信；8 旗舰 6 个注水）。
+复制同一个造型 20 份、加个从没用过的「得分」变量、挂个从不播放的音效——分数照样涨。
+所以**交付前必须跑可信审计**：
+
+```bash
+python scripts/quality_truth.py <产物.sb3>     # 纸面分 vs 真实分 + 注水证据 + 修法
+```
+
+真实分比纸面分低 ≥0.5 = 有注水；视觉分 <6/10 = 素材是占位（白圆点/色块），
+再多功能也救不回。**详见 `references/quality-truth.md`（质量真相）。**
 
 ## 🎯 创作闭环：从需求到高质量（先读这段）
 
@@ -231,7 +244,8 @@ bash scripts/verify_project.sh --only-advisory   # 只跑阶段6 建议层（秒
 | 42 册手册某册在讲什么 | `references/handbook-index.md`（§1–§542 + §C1–§C7） |
 | 铁律全文（29 条） | `references/hard-requirements.md` |
 | 端到端可复现命令链 | `references/golden-path.md` |
-| **创作侧总控：需求→骨架→诊断→修复闭环** | `references/agent-recipe.md`（先读这个） |
+| **质量真相：分数为什么会骗人 + 可信审计** | `references/quality-truth.md`（先读这个） |
+| **创作侧总控：需求→骨架→诊断→修复闭环** | `references/agent-recipe.md` |
 | 创作方法论 / 网络秘诀 / 三范例对照 | `references/creation-playbook.md` |
 | 旧版 SKILL.md 全部细节 | `references/full-manual.md`（960 行归档，信息零删减） |
 | 检查器脚本用法 | 各脚本 `--help`，或 `references/full-manual.md`「校验通过标准」 |
