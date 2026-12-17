@@ -83,12 +83,34 @@ def _png_complexity(data):
     if len(data) >= 24 and data[:8] == b"\x89PNG\r\n\x1a\n":
         w = int.from_bytes(data[16:20], "big")
         h = int.from_bytes(data[20:24], "big")
-    return {"bytes": len(data), "width": w, "height": h}
+    # 颜色数：像素画/线稿/文字图（Cyberpunk Ninja 的 2520 张素材都是这种）压缩率极高，
+    # 字节数小 ≠ 占位。有 PIL 就用颜色数判，没有才退回字节数。
+    colors = -1
+    try:
+        import io as _io
+        from PIL import Image
+        im = Image.open(_io.BytesIO(data)).convert("RGBA")
+        cs = im.getcolors(maxcolors=4096)
+        colors = len(cs) if cs is not None else 4096
+    except Exception:
+        pass
+    return {"bytes": len(data), "width": w, "height": h, "colors": colors}
 
 
 def _grade_png(m):
-    if m["width"] <= 24 and m["height"] <= 24:
+    w, h = m["width"], m["height"]
+    c = m.get("colors", -1)
+    if w <= 24 and h <= 24:
         return "placeholder", "尺寸≤24（典型占位图）"
+    if c == 1:
+        return "placeholder", "纯色块（只有 1 种颜色）"
+    if c == 2:
+        return "basic", "两色图（线稿 / 文字）"
+    if c >= 16 and w * h >= 64 * 64:
+        return "rich", "多色且尺寸充足"
+    if c >= 3:
+        return "decent", "有多色细节"
+    # 没装 PIL 时退回字节数启发（旧口径）
     if m["bytes"] < 1000:
         return "placeholder", "文件<1KB（几乎肯定是纯色块）"
     if m["bytes"] < 5000:

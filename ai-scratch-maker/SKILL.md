@@ -1,6 +1,6 @@
 ---
 name: ai-scratch-maker
-version: 0.28.0
+version: 0.29.0
 description: >
   让 AI 生成高质量 Scratch 3.0 作品（.sb3）。AI 不直接写 sb3，而是编写「中间表示（IR）」，
   由本 skill 的序列化器编译成合法 project.json + 素材并打包。核心工作流是
@@ -261,6 +261,7 @@ bash scripts/verify_project.sh --only-advisory   # 只跑阶段6 建议层（秒
 | 端到端可复现命令链 | `references/golden-path.md` |
 | **逻辑层声明式：意图→IR 编译（别手搓积木）** | `references/intent-patterns.md`（先读这个） |
 | **质量真相：分数为什么会骗人 + 可信审计** | `references/quality-truth.md` |
+| **对标 GitHub 高质量作品（Cyberpunk Ninja 解剖 + 深度审计）** | `references/github-benchmark.md` |
 | **创作侧总控：需求→骨架→诊断→修复闭环** | `references/agent-recipe.md` |
 | 创作方法论 / 网络秘诀 / 三范例对照 | `references/creation-playbook.md` |
 | 旧版 SKILL.md 全部细节 | `references/full-manual.md`（960 行归档，信息零删减） |

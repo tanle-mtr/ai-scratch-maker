@@ -967,6 +967,14 @@
 - **§541–§542 验收与许可边界**：配套 `examples/turbowarp_ext.yaml`，标志 `TURBOWARP_EXT_LOGIC_OK`；
   **学思路可以，搬代码要授权**。
 
+**对标 GitHub 高质量作品 `references/github-benchmark.md`（2026-12-17）**
+
+> 解剖 dabslee/scratch-games 的 **Cyberpunk Ninja**（90 角色 / 24,130 块 / 2,863 造型 / 327 过程）。
+> scorecard 饱和（它 4.75 ≈ 我们 4.80）量不出差距；新工具 `scripts/depth_audit.py` 量「架构深度」：
+> 标杆 **100/100 A**，star_whack **42/100 C**，platformer 24 D，fruit_basket 18 D。
+> 已吸收：star_whack 洞位改数据表（洞xs/洞ys）+ 2 个自定义块（重置一局 / 命中结算）；
+> 修尺：audit_assets PNG 按颜色数判（像素画不算占位）、quality_truth 重复造型放行 hold frame。
+
 **逻辑层声明式 `references/intent-patterns.md`（治「agent 写的代码太烂」）**
 
 > 证据：`card_game.yaml` **4141 行 / 992 积木 / 280 set_variable / 代码质量 F 级 0/100**。

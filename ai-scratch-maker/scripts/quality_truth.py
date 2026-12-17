@@ -86,7 +86,10 @@ def static_anti_inflation(sb3):
             data = blobs.get(md5)
             hashes.append(hashlib.md5(data).hexdigest() if data else str(md5))
         dup = len(hashes) - len(set(hashes))
-        if dup > 0:
+        # 只有「大量复制占多数」才算注水（如 20 个副本 / 21 造型 = 0.95）。
+        # 真作品会有少量同帧（hold frame / 暂停帧）：Cyberpunk Ninja 的 26 个角色都有
+        # 重复造型，占比 0.01~0.53 —— 这是合法动画手法，不能当注水扣分。
+        if dup >= 2 and dup / max(1, len(hashes)) >= 0.5 and len(hashes) <= 50:
             issues.append({
                 "type": "duplicate_costumes", "severity": "high",
                 "evidence": "%s 有 %d 个重复造型（内容完全相同）" % (t.get("name"), dup),

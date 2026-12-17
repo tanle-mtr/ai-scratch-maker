@@ -41,6 +41,24 @@ project:
       震屏: 0              # 命中震屏强度（像素，衰减归零）
       命中x: 0
       命中y: 0
+    # 数据驱动（对标 Cyberpunk Ninja 的 R_*/O_* 表）：9 个洞位从两张表读，换布局只改表
+    lists:
+      洞xs: [-100, 0, 100, -100, 0, 100, -100, 0, 100]
+      洞ys: [-20, -20, -20, -68, -68, -68, -115, -115, -115]
+    # 过程化：一局的重置逻辑抽成自定义块（开始游戏 / 重开共用）
+    procedures:
+      - name: 重置一局
+        args: []
+        warp: true
+        script:
+          - set_variable: { var: 分数, value: 0 }
+          - set_variable: { var: 时间, value: 60 }
+          - set_variable: { var: 关卡, value: 1 }
+          - set_variable: { var: 关阈值, value: 10 }
+          - set_variable: { var: 连击, value: 0 }
+          - set_variable: { var: 冻结, value: 0 }
+          - set_variable: { var: 震屏, value: 0 }
+          - set_variable: { var: 游戏状态, value: 1 }
     scripts:
       # 绿旗：回到标题态，复位开关/冻结/震屏（最高分这里不碰）
       - - when_green_flag_clicked:
@@ -53,14 +71,7 @@ project:
       - - when_receive:
             message: 开始游戏
             comment: 开始/重开：复位分数/时间/关卡/连击，进入游戏态
-        - set_variable: { var: 分数, value: 0 }
-        - set_variable: { var: 时间, value: 60 }
-        - set_variable: { var: 关卡, value: 1 }
-        - set_variable: { var: 关阈值, value: 10 }
-        - set_variable: { var: 连击, value: 0 }
-        - set_variable: { var: 冻结, value: 0 }
-        - set_variable: { var: 震屏, value: 0 }
-        - set_variable: { var: 游戏状态, value: 1 }
+        - call: { proc: 重置一局 }
         - if:
             cond: { equals: { a: {var: 音效开}, b: 1 } }
             do:
@@ -159,50 +170,39 @@ project:
         计时: 0
         目标y: 0
         当前y: 0
+      procedures:
+      - name: 命中结算
+        args: []
+        warp: true
+        script:
+          - set_variable: { var: 状态, value: 2 }
+          - set_variable: { var: 计时, value: 0 }
+          - set_variable: { var: 连击, value: { add: [ {var: 连击}, 1 ] } }
+          - if: { cond: { greater_than: { a: {var: 连击}, b: 10 } }, do: [ { set_variable: { var: 连击, value: 10 } } ] }
+          - set_variable: { var: 分数, value: { add: [ {var: 分数}, {var: 连击} ] } }
+          - set_variable: { var: 命中x, value: { x_position } }
+          - set_variable: { var: 命中y, value: { y_position } }
+          - if: { cond: { equals: { a: {var: 音效开}, b: 1 } }, do: [ { play_sound: { sound: 敲击音 } } ] }
+          - set_variable: { var: 冻结, value: 4 }
+          - set_variable: { var: 震屏, value: 3 }
+          - broadcast: 命中
+          - broadcast: 加分
       scripts:
         - - when_green_flag_clicked:
               comment: 原始角色只是「克隆工厂」，要藏起来
           - { hide: null }
         - - when_receive:
               message: 游戏开始
-              comment: 在 9 个洞位各生成一个克隆（写洞号/洞坐标后再克隆，克隆继承这些值）
+              comment: 在 9 个洞位各生成一个克隆（洞位从 洞xs/洞ys 表读，数据驱动）
           - { hide: null }
           - set_variable: { var: 洞号, value: 1 }
-          - set_variable: { var: 洞x, value: -100 }
-          - set_variable: { var: 洞y, value: -20 }
-          - create_clone_of: { clone: _myself_ }
-          - set_variable: { var: 洞号, value: 2 }
-          - set_variable: { var: 洞x, value: 0 }
-          - set_variable: { var: 洞y, value: -20 }
-          - create_clone_of: { clone: _myself_ }
-          - set_variable: { var: 洞号, value: 3 }
-          - set_variable: { var: 洞x, value: 100 }
-          - set_variable: { var: 洞y, value: -20 }
-          - create_clone_of: { clone: _myself_ }
-          - set_variable: { var: 洞号, value: 4 }
-          - set_variable: { var: 洞x, value: -100 }
-          - set_variable: { var: 洞y, value: -68 }
-          - create_clone_of: { clone: _myself_ }
-          - set_variable: { var: 洞号, value: 5 }
-          - set_variable: { var: 洞x, value: 0 }
-          - set_variable: { var: 洞y, value: -68 }
-          - create_clone_of: { clone: _myself_ }
-          - set_variable: { var: 洞号, value: 6 }
-          - set_variable: { var: 洞x, value: 100 }
-          - set_variable: { var: 洞y, value: -68 }
-          - create_clone_of: { clone: _myself_ }
-          - set_variable: { var: 洞号, value: 7 }
-          - set_variable: { var: 洞x, value: -100 }
-          - set_variable: { var: 洞y, value: -115 }
-          - create_clone_of: { clone: _myself_ }
-          - set_variable: { var: 洞号, value: 8 }
-          - set_variable: { var: 洞x, value: 0 }
-          - set_variable: { var: 洞y, value: -115 }
-          - create_clone_of: { clone: _myself_ }
-          - set_variable: { var: 洞号, value: 9 }
-          - set_variable: { var: 洞x, value: 100 }
-          - set_variable: { var: 洞y, value: -115 }
-          - create_clone_of: { clone: _myself_ }
+          - repeat:
+              times: 9
+              do:
+                - set_variable: { var: 洞x, value: { item_of_list: { list: 洞xs, index: { var: 洞号 } } } }
+                - set_variable: { var: 洞y, value: { item_of_list: { list: 洞ys, index: { var: 洞号 } } } }
+                - create_clone_of: { clone: _myself_ }
+                - change_variable: { var: 洞号, by: 1 }
         - - when_start_as_clone:
               comment: 每只克隆继承洞号/洞坐标；状态机 + 缓动升降 + 震屏偏移
           - { hide: null }
@@ -287,18 +287,7 @@ project:
                   - equals: { a: {var: 游戏状态}, b: 1 }
                   - equals: { a: {var: 状态}, b: 1 }
               do:
-                - set_variable: { var: 状态, value: 2 }
-                - set_variable: { var: 计时, value: 0 }
-                - set_variable: { var: 连击, value: { add: [ {var: 连击}, 1 ] } }
-                - if: { cond: { greater_than: { a: {var: 连击}, b: 10 } }, do: [ { set_variable: { var: 连击, value: 10 } } ] }
-                - set_variable: { var: 分数, value: { add: [ {var: 分数}, {var: 连击} ] } }
-                - set_variable: { var: 命中x, value: { x_position } }
-                - set_variable: { var: 命中y, value: { y_position } }
-                - if: { cond: { equals: { a: {var: 音效开}, b: 1 } }, do: [ { play_sound: { sound: 敲击音 } } ] }
-                - set_variable: { var: 冻结, value: 4 }
-                - set_variable: { var: 震屏, value: 3 }
-                - broadcast: 命中
-                - broadcast: 加分
+                - call: { proc: 命中结算 }
 
     # ==========================================================
     # 锤子：跟随鼠标，命中时挥下（游戏手感 · 铁律9 §231）
