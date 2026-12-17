@@ -67,6 +67,21 @@ project:
         - set_variable: { var: 音效开, value: 1 }
         - set_variable: { var: 冻结, value: 0 }
         - set_variable: { var: 震屏, value: 0 }
+
+      # tick 引擎主循环（对标 Cyberpunk Ninja 的 frame_step）：
+      # 一帧 = 世界帧 t_world（实体逻辑） + 绘制帧 t_draw（渲染）
+      # 顿帧时跳过 t_world，所有实体停在上一帧 → 真正的全局顿帧
+      - - when_green_flag_clicked:
+            comment: tick 引擎主循环：冻结>0 时跳过世界帧，绘制帧照常
+        - forever:
+            do:
+              - if_else:
+                  cond: { greater_than: { a: {var: 冻结}, b: 0 } }
+                  do:
+                    - change_variable: { var: 冻结, by: -1 }
+                  else:
+                    - broadcast: t_world
+              - broadcast: t_draw
       # 开始 / 再来一局：重置并进入游戏态
       - - when_receive:
             message: 开始游戏
@@ -183,7 +198,7 @@ project:
           - set_variable: { var: 命中x, value: { x_position } }
           - set_variable: { var: 命中y, value: { y_position } }
           - if: { cond: { equals: { a: {var: 音效开}, b: 1 } }, do: [ { play_sound: { sound: 敲击音 } } ] }
-          - set_variable: { var: 冻结, value: 4 }
+          - set_variable: { var: 冻结, value: 2 }
           - set_variable: { var: 震屏, value: 3 }
           - broadcast: 命中
           - broadcast: 加分
@@ -204,81 +219,75 @@ project:
                 - create_clone_of: { clone: _myself_ }
                 - change_variable: { var: 洞号, by: 1 }
         - - when_start_as_clone:
-              comment: 每只克隆继承洞号/洞坐标；状态机 + 缓动升降 + 震屏偏移
+              comment: 每只克隆继承洞号/洞坐标（tick 引擎：世界帧由舞台广播 t_world）
           - { hide: null }
           - set_variable: { var: 状态, value: 0 }
           - set_variable: { var: 计时, value: 0 }
           - set_variable: { var: 目标y, value: {subtract: [{var: 洞y}, 45]} }
           - set_variable: { var: 当前y, value: {subtract: [{var: 洞y}, 45]} }
-          - forever:
+        - - when_receive:
+              message: t_world
+              comment: 世界帧：状态机 + 缓动升降 + 震屏偏移（顿帧时舞台不发 t_world）
+          # 游戏结束或回标题：克隆自行删除
+          - if_else: { cond: { equals: { a: {var: 游戏状态}, b: 1 } }, else: [ { delete_this_clone: null } ] }
+          # —— 状态机 ——
+          # 缩回中：等随机延迟后冒头（延迟随关卡缩短，越快越难）
+          - if:
+              cond: { equals: { a: {var: 状态}, b: 0 } }
               do:
-                # 顿帧：命中瞬间全局冻结几帧（命中顿挫感，铁律9 §226）
-                - if_else:
-                    cond: { greater_than: { a: {var: 冻结}, b: 0 } }
-                    do:
-                      - change_variable: { var: 冻结, by: -1 }
-                      - wait: 0.03
-                    else:
-                      # 游戏结束或回标题：克隆自行删除
-                      - if_else: { cond: { equals: { a: {var: 游戏状态}, b: 1 } }, else: [ { delete_this_clone: null } ] }
-                      # —— 状态机 ——
-                      # 缩回中：等随机延迟后冒头（延迟随关卡缩短，越快越难）
-                      - if:
-                          cond: { equals: { a: {var: 状态}, b: 0 } }
-                          do:
-                            - change_variable: { var: 计时, by: 1 }
-                            - if:
-                                cond: { greater_than: { a: {var: 计时}, b: {subtract: [60, {multiply: [{var: 关卡}, 5]}]} } }
-                                do:
-                                  - set_variable: { var: 状态, value: 1 }
-                                  - set_variable: { var: 计时, value: 0 }
-                                  - set_variable: { var: 目标y, value: {var: 洞y} }
-                                  - set_variable: { var: 当前y, value: {subtract: [{var: 洞y}, 45]} }
-                                  - { show: null }
-                                  - switch_costume: { costume: mole_up }
-                                  - if: { cond: { equals: { a: {var: 音效开}, b: 1 } }, do: [ { play_sound: { sound: 冒头音 } } ] }
-                      # 冒头中：停留片刻后缩回；缩回即视为漏击，连击断
-                      - if:
-                          cond: { equals: { a: {var: 状态}, b: 1 } }
-                          do:
-                            - change_variable: { var: 计时, by: 1 }
-                            - if:
-                                cond: { greater_than: { a: {var: 计时}, b: {subtract: [38, {multiply: [{var: 关卡}, 3]}]} } }
-                                do:
-                                  - set_variable: { var: 状态, value: 0 }
-                                  - set_variable: { var: 计时, value: 0 }
-                                  - set_variable: { var: 目标y, value: {subtract: [{var: 洞y}, 45]} }
-                                  - set_variable: { var: 连击, value: 0 }
-                      # 被砸中：换眩晕造型停留 0.4s 后缩回
-                      - if:
-                          cond: { equals: { a: {var: 状态}, b: 2 } }
-                          do:
-                            - change_variable: { var: 计时, by: 1 }
-                            - if:
-                                cond: { equals: { a: {var: 计时}, b: 1 } }
-                                do:
-                                  - switch_costume: { costume: mole_hit }
-                                  - { show: null }
-                                  - set_variable: { var: 目标y, value: {var: 洞y} }
-                            - if:
-                                cond: { greater_than: { a: {var: 计时}, b: 12 } }
-                                do:
-                                  - set_variable: { var: 状态, value: 0 }
-                                  - set_variable: { var: 计时, value: 0 }
-                                  - set_variable: { var: 目标y, value: {subtract: [{var: 洞y}, 45]} }
-                # —— 渲染：缓动升降（一切变化有帧，铁律9 §223）+ 震屏偏移 ——
-                - set_variable:
-                    var: 当前y
-                    value: { add: [ {var: 当前y}, { multiply: [ { subtract: [ {var: 目标y}, {var: 当前y} ] }, 0.3 ] } ] }
+                - change_variable: { var: 计时, by: 1 }
                 - if:
-                    cond:
-                      and:
-                        - equals: { a: {var: 状态}, b: 0 }
-                        - less_than: { a: {var: 当前y}, b: {subtract: [{var: 洞y}, 40]} }
+                    cond: { greater_than: { a: {var: 计时}, b: {subtract: [60, {multiply: [{var: 关卡}, 5]}]} } }
                     do:
-                      - { hide: null }
-                - set_x: { x: { add: [ {var: 洞x}, { multiply: [ {random: [-1, 1]}, {var: 震屏} ] } ] } }
-                - set_y: { y: { add: [ {var: 当前y}, { multiply: [ {random: [-1, 1]}, {var: 震屏} ] } ] } }
+                      - set_variable: { var: 状态, value: 1 }
+                      - set_variable: { var: 计时, value: 0 }
+                      - set_variable: { var: 目标y, value: {var: 洞y} }
+                      - set_variable: { var: 当前y, value: {subtract: [{var: 洞y}, 45]} }
+                      - { show: null }
+                      - switch_costume: { costume: mole_up }
+                      - if: { cond: { equals: { a: {var: 音效开}, b: 1 } }, do: [ { play_sound: { sound: 冒头音 } } ] }
+          # 冒头中：停留片刻后缩回；缩回即视为漏击，连击断
+          - if:
+              cond: { equals: { a: {var: 状态}, b: 1 } }
+              do:
+                - change_variable: { var: 计时, by: 1 }
+                - if:
+                    cond: { greater_than: { a: {var: 计时}, b: {subtract: [38, {multiply: [{var: 关卡}, 3]}]} } }
+                    do:
+                      - set_variable: { var: 状态, value: 0 }
+                      - set_variable: { var: 计时, value: 0 }
+                      - set_variable: { var: 目标y, value: {subtract: [{var: 洞y}, 45]} }
+                      - set_variable: { var: 连击, value: 0 }
+          # 被砸中：换眩晕造型停留 0.4s 后缩回
+          - if:
+              cond: { equals: { a: {var: 状态}, b: 2 } }
+              do:
+                - change_variable: { var: 计时, by: 1 }
+                - if:
+                    cond: { equals: { a: {var: 计时}, b: 1 } }
+                    do:
+                      - switch_costume: { costume: mole_hit }
+                      - { show: null }
+                      - set_variable: { var: 目标y, value: {var: 洞y} }
+                - if:
+                    cond: { greater_than: { a: {var: 计时}, b: 12 } }
+                    do:
+                      - set_variable: { var: 状态, value: 0 }
+                      - set_variable: { var: 计时, value: 0 }
+                      - set_variable: { var: 目标y, value: {subtract: [{var: 洞y}, 45]} }
+          # —— 渲染：缓动升降（一切变化有帧，铁律9 §223）+ 震屏偏移 ——
+          - set_variable:
+              var: 当前y
+              value: { add: [ {var: 当前y}, { multiply: [ { subtract: [ {var: 目标y}, {var: 当前y} ] }, 0.3 ] } ] }
+          - if:
+              cond:
+                and:
+                  - equals: { a: {var: 状态}, b: 0 }
+                  - less_than: { a: {var: 当前y}, b: {subtract: [{var: 洞y}, 40]} }
+              do:
+                - { hide: null }
+          - set_x: { x: { add: [ {var: 洞x}, { multiply: [ {random: [-1, 1]}, {var: 震屏} ] } ] } }
+          - set_y: { y: { add: [ {var: 当前y}, { multiply: [ {random: [-1, 1]}, {var: 震屏} ] } ] } }
         - - when_this_sprite_clicked:
               comment: 点击命中（仅冒头且游戏中有效）：计分/连击/顿帧/震屏/音效/粒子
           - if:
@@ -318,21 +327,21 @@ project:
               message: 命中
               comment: 命中时挥锤（锤摆=1，逐帧衰减回正）
           - set_variable: { var: 锤摆, value: 1 }
-        - - when_green_flag_clicked:
-          - forever:
+        - - when_receive:
+              message: t_draw
+              comment: 绘制帧：星杖跟随鼠标 + 挥动回正（tick 引擎的 t_draw）
+          - if:
+              cond: { equals: { a: {var: 游戏状态}, b: 1 } }
               do:
-                - if:
-                    cond: { equals: { a: {var: 游戏状态}, b: 1 } }
+                - goto_xy: { x: { mouse_x }, y: { mouse_y } }
+                - if_else:
+                    cond: { greater_than: { a: {var: 锤摆}, b: 0 } }
                     do:
-                      - goto_xy: { x: { mouse_x }, y: { mouse_y } }
-                      - if_else:
-                          cond: { greater_than: { a: {var: 锤摆}, b: 0 } }
-                          do:
-                            - point_in_direction: { direction: { multiply: [ {var: 锤摆}, -40 ] } }
-                            - set_variable: { var: 锤摆, value: { subtract: [ {var: 锤摆}, 0.15 ] } }
-                            - if: { cond: { less_than: { a: {var: 锤摆}, b: 0 } }, do: [ { set_variable: { var: 锤摆, value: 0 } } ] }
-                          else:
-                            - point_in_direction: { direction: 0 }
+                      - point_in_direction: { direction: { multiply: [ {var: 锤摆}, -40 ] } }
+                      - set_variable: { var: 锤摆, value: { subtract: [ {var: 锤摆}, 0.15 ] } }
+                      - if: { cond: { less_than: { a: {var: 锤摆}, b: 0 } }, do: [ { set_variable: { var: 锤摆, value: 0 } } ] }
+                    else:
+                      - point_in_direction: { direction: 0 }
 
     # ==========================================================
     # 火花：命中处的粒子爆裂（克隆粒子系统，私有 vx/vy + 阻尼用乘，铁律5）

@@ -972,7 +972,7 @@
 > 解剖 dabslee/scratch-games 的 **Cyberpunk Ninja**（90 角色 / 24,130 块 / 2,863 造型 / 327 过程）。
 > scorecard 饱和（它 4.75 ≈ 我们 4.80）量不出差距；新工具 `scripts/depth_audit.py` 量「架构深度」：
 > 标杆 **100/100 A**，star_whack **42/100 C**，platformer 24 D，fruit_basket 18 D。
-> 已吸收：star_whack 洞位改数据表（洞xs/洞ys）+ 2 个自定义块（重置一局 / 命中结算）；
+> 已吸收：star_whack 洞位改数据表（洞xs/洞ys）+ 2 个自定义块（重置一局 / 命中结算）+ tick 引擎（t_world/t_draw 主循环）；
 > 修尺：audit_assets PNG 按颜色数判（像素画不算占位）、quality_truth 重复造型放行 hold frame。
 
 **逻辑层声明式 `references/intent-patterns.md`（治「agent 写的代码太烂」）**

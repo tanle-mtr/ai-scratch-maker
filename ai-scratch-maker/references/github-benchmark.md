@@ -57,7 +57,7 @@ frame_step():
 → 60 个角色订阅 `t_draw`、40 个订阅 `clear`、31 个 `spawn`、30 个 `t_world`。
 **所有实体在同一帧被驱动**，顺序确定、可暂停（hitstop 直接跳过 t_world/t_player）、可慢放。
 
-我们现状：每个角色各自 `forever`，靠共享变量互相偷看 —— 帧序不确定，暂停/慢放做不了。
+我们现状（**2026-12-17 已改**）：star_whack 的 3 个 `forever` 改成了「舞台单主循环 → 广播 `t_world` / `t_draw` → 实体 `when_receive` 订阅」；顿帧由主循环跳过 `t_world` 实现（绘制帧照常）。platformer / fruit_basket 等模板仍是各角色各自 `forever`。
 
 ### ② 数据驱动：关卡/对象/对白全在列表里
 - `R_GRID`（87 个房间）`R_LEVEL` `R_CH` `R_L/R/U/D`（连通）`R_BOSS`
@@ -117,6 +117,7 @@ frame_step():
 
 | 吸收的做法 | 落到哪里 |
 |---|---|
+| tick 引擎 | star_whack：舞台加主循环 `forever{ 冻结>0?冻结-1 : broadcast t_world; broadcast t_draw }`；星灵克隆 `forever` → `when_receive t_world`，星杖 `forever` → `when_receive t_draw`；冻结 4→2（真顿帧 2 帧 ≈66ms） |
 | 数据驱动表 | star_whack 的 9 个洞位改从 `洞xs` / `洞ys` 两张舞台列表读（`repeat 9` + `item_of_list`） |
 | 过程化 | star_whack 新增 2 个自定义块：舞台 `重置一局`、星灵 `命中结算`（点击事件体从 14 块变成 1 个 call） |
 | 新尺子 | `scripts/depth_audit.py` |
@@ -132,7 +133,7 @@ frame_step():
 
 | 差距 | 说明 | 难度 |
 |---|---|---|
-| tick 引擎 | t_player / t_world / t_draw 三广播 + 统一 frame_step；可暂停/慢放 | 中 |
+| ~~tick 引擎~~ ✅ | star_whack 已改（t_world / t_draw 主循环 + 顿帧跳过）；还差 暂停/慢放 菜单、t_player 拆分 | — |
 | 多房间数据 | 房间网格表 + 连通表 + 对象表（`src/levels.py` 那种生成器） | 中高 |
 | 多轨音乐 | 每章一首 + 鼓轨角色 | 中 |
 | 对话系统 | 头像 + 打字机 + 逐句（660 造型） | 中 |
