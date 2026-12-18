@@ -83,6 +83,9 @@ gandi3：`gandi run --frames 120 && gandi view --output shot.png`；「look at s
 node scripts/render_shot.mjs examples/output/my_game.sb3 \
   --out /tmp/my_game.png --frames 120 \
   --inputs '{"clicks":[{"x":0,"y":-110}]}'
+
+# 批处理全库（verify_project.sh 阶段 5.5 自动跑的就是这条）
+node scripts/render_shot.mjs --batch --dir examples/output --outdir /tmp/shots --frames 120
 ```
 
 然后**必须用看图工具打开 PNG 目视检查**：
@@ -148,8 +151,10 @@ gandi3：「Report what you did not test.」CLI 指南里反复强调。
 
 ## 接入点
 
-- 截图工具：`scripts/render_shot.mjs`（缺 Playwright 自动 SKIP，不阻断）
-- 验收开关：`bash scripts/verify_project.sh --with-shots`（阶段6 advisory）
+- 截图工具：`scripts/render_shot.mjs`（单文件 / `--batch` 全目录批处理；缺 Playwright 自动 SKIP，不阻断）
+- **验收：阶段 5.5「截图自检」默认必过**（`verify_project.sh` 自动跑）：全库批处理，
+  每件作品都要 `SHOT_OK` 且至少 1 个可见角色（`vis>=1`）；含自定义扩展（`extensionURLs`）的自动 SKIP。
+  调试时 `--skip-shots` 可跳过。实测全库 62 件：60 OK / 2 SKIP（两个自带扩展的 demo）/ 2.5 分钟。
 - 引擎效果：`scripts/expand_engine_fx.py` + `examples/engine_fx_demo.yaml`
 - 深度审计：`scripts/depth_audit.py`（对标 Cyberpunk Ninja 的 100 分）
 

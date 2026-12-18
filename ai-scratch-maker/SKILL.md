@@ -1,6 +1,6 @@
 ---
 name: ai-scratch-maker
-version: 0.33.0
+version: 0.34.0
 description: >
   让 AI 生成高质量 Scratch 3.0 作品（.sb3）。AI 不直接写 sb3，而是编写「中间表示（IR）」，
   由本 skill 的序列化器编译成合法 project.json + 素材并打包。核心工作流是
@@ -110,11 +110,16 @@ python scripts/check_creation_flow.py examples/my_game.yaml --strict   # 流程�
 ## 📷 交付前必须看图（gandi3 工作流迁移）
 
 ```bash
+# 单件：真跑 N 帧 + 截图（带点击/广播注入）
 node scripts/render_shot.mjs <产物.sb3> --out shot.png --frames 120 \
   --inputs '{"clicks":[{"x":0,"y":-110}]}'
+# 全库批处理（一个浏览器会话，约 2.5 分钟）
+node scripts/render_shot.mjs --batch --dir examples/output --outdir /tmp/shots --frames 120
 ```
 
-**没截图 = 未完成**。详见 `references/ai-collaboration.md`（五条纪律）。
+**没截图 = 未完成**。`verify_project.sh` 的**阶段 5.5「截图自检」默认必过**：
+每件作品都要 `SHOT_OK` 且 `vis>=1`（含自定义扩展的工程自动 SKIP；缺 Playwright 整段 SKIP）。
+调试时 `--skip-shots` 可跳过。详见 `references/ai-collaboration.md`（五条纪律）。
 
 ## ⚠️ 先认清：分数会骗人
 

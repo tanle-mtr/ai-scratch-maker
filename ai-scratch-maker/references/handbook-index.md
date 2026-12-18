@@ -971,9 +971,11 @@
 
 > 从 gandi3（MIT）CLI 迁移的工作流纪律，实现全为自有代码：guide-first → 优先原生能力 →
 > pull/edit/push → **真跑 N 帧 + 截图看图** → 报告未测项。截图工具
-> `scripts/render_shot.mjs`（Playwright + 有头浏览器；缺依赖自动 SKIP）；
-> 验收开关 `verify_project.sh --with-shots`。引擎效果声明式 `engine_fx:` 展开为自制扩展
-> （`scripts/expand_engine_fx.py`，示例 `engine_fx_demo.yaml`）。
+> `scripts/render_shot.mjs`（Playwright + 有头浏览器；`--batch` 批处理全库约 2.5 分钟；
+> 缺依赖自动 SKIP）。**verify_project.sh 阶段 5.5「截图自检」已默认必过**（每件 SHOT_OK 且 vis>=1，
+> 自定义扩展 SKIP；`--skip-shots` 可跳过）；`star_whack_behavior_check.mjs` 长程跑到结算
+> （防「倒计时卡死不结算 / 本体多冒一只」回归，已登记 regress_behavior）。引擎效果声明式
+> `engine_fx:` 展开为自制扩展（`scripts/expand_engine_fx.py`，示例 `engine_fx_demo.yaml`）。
 
 **对标 GitHub 高质量作品 `references/github-benchmark.md`（2026-12-17）**
 

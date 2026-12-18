@@ -13,7 +13,8 @@
 #   bash scripts/verify_project.sh --skip-build      # 跳过构建（用现有 examples/output）
 #   bash scripts/verify_project.sh --jobs 4          # 行为回归并行（见 regress_behavior.sh）
 #   bash scripts/verify_project.sh --with-playtest   # 阶段6 额外跑抽样 VM 试玩（较慢）
-#   bash scripts/verify_project.sh --with-shots      # 阶段6 额外跑截图自检（需 Playwright + 有头浏览器）
+#   bash scripts/verify_project.sh --skip-shots      # 跳过阶段5.5 截图自检（需 Playwright + 有头浏览器，默认跑）
+#   bash scripts/verify_project.sh --with-shots      # 兼容旧参数（截图自检现已默认开启）
 #   bash scripts/verify_project.sh --strict-advisory # 阶段6 的建议项也计入 FAIL（CI 用）
 #   bash scripts/verify_project.sh --only-advisory   # 只跑阶段6（秒级，调试建议层用）
 set -u
@@ -23,7 +24,7 @@ NO_CACHE=1
 SKIP_BUILD=0
 SKIP_REGRESS=0
 WITH_PLAYTEST=0
-WITH_SHOTS=0
+WITH_SHOTS=1
 STRICT_ADVISORY=0
 ONLY_ADVISORY=0
 JOBS=1
@@ -34,6 +35,7 @@ while [ $# -gt 0 ]; do
     --skip-regress) SKIP_REGRESS=1; shift;;
     --with-playtest) WITH_PLAYTEST=1; shift;;
     --with-shots)    WITH_SHOTS=1; shift;;
+    --skip-shots)    WITH_SHOTS=0; shift;;
     --strict-advisory) STRICT_ADVISORY=1; shift;;
     --only-advisory) ONLY_ADVISORY=1; shift;;
     --jobs)       JOBS="${2:-1}"; shift 2;;
@@ -203,6 +205,36 @@ for spec in "$OUT"/*.quality.json examples/*.quality.json; do
 done
 [ -z "$qg_list" ] && echo "  （无带规格表的工作）"
 report "质量门禁" "$([ "$qg_ok" = "1" ] && echo OK || echo FAIL)"
+
+# --- 阶段 5.5：截图自检（必过）---
+# gandi3 工作流：「交付前必看图」。批处理（一个浏览器会话跑全目录，约 2.5 分钟）。
+# 判据：每件作品都能成像（SHOT_OK）且至少有 1 个可见角色（vis>=1）。
+# 含自定义扩展的工程（extensionURLs 非空）自动 SKIP；缺 Playwright 时整段 SKIP 不阻断。
+echo
+echo ">>> 阶段 5.5：截图自检（真跑 120 帧 → 批处理截图；缺 Playwright 自动 SKIP）"
+if [ "$WITH_SHOTS" = "1" ]; then
+  mkdir -p "$EXTRACT/shots"
+  timeout 900 node scripts/render_shot.mjs --batch --dir "$OUT" --outdir "$EXTRACT/shots" --frames 120 > "$EXTRACT/shots.log" 2>&1
+  shot_rc=$?
+  if grep -q "SKIP_SHOT" "$EXTRACT/shots.log"; then
+    echo "  · 跳过：$(grep -m1 'SKIP_SHOT' "$EXTRACT/shots.log")"
+  else
+    batch=$(grep "SHOT_BATCH_DONE" "$EXTRACT/shots.log" | tail -1)
+    echo "  ${batch:-（无 SHOT_BATCH_DONE 输出，rc=$shot_rc）}"
+    shot_bad=$(grep -c "^SHOT_ERR" "$EXTRACT/shots.log" || true)
+    shot_blank=$(grep -c "^SHOT_OK .* vis=0 " "$EXTRACT/shots.log" || true)
+    if [ -n "$batch" ] && [ "$shot_bad" = "0" ] && [ "$shot_blank" = "0" ] && [ "$shot_rc" = "0" ]; then
+      echo "  ✅ 截图全部成像且可见角色>=1（产物在 $EXTRACT/shots/，共 $(ls "$EXTRACT/shots"/*.png 2>/dev/null | wc -l) 张）"
+      report "截图自检" "OK"
+    else
+      echo "  ❌ 截图异常（err=$shot_bad 空白=$shot_blank rc=$shot_rc）"
+      grep "^SHOT_ERR\|^SHOT_OK .* vis=0 " "$EXTRACT/shots.log" | head -10 | sed 's/^/     /'
+      report "截图自检" "FAIL"
+    fi
+  fi
+else
+  echo "  · 已用 --skip-shots 跳过"
+fi
 fi  # /--only-advisory
 
 # --- 阶段 6：增量嗅觉（性能预算 / 可访问性 / 抽样试玩）---
@@ -210,7 +242,7 @@ fi  # /--only-advisory
 # 这一层判断「有没有更好的写法」。默认 advisory（不影响退出码），
 # 用 --strict-advisory 才纳入 FAIL，供 CI 收紧时使用。
 echo
-echo ">>> 阶段 6：增量嗅觉（性能预算 / 可访问性$( [ "$WITH_PLAYTEST" = "1" ] && echo ' / 抽样 VM 试玩' )$( [ "$WITH_SHOTS" = "1" ] && echo ' / 截图自检' )，默认 advisory）"
+echo ">>> 阶段 6：增量嗅觉（性能预算 / 可访问性$( [ "$WITH_PLAYTEST" = "1" ] && echo ' / 抽样 VM 试玩' )，默认 advisory）"
 adv_hits=0; adv_bad=0
 
 python scripts/check_perf_budget.py "$OUT" > "$EXTRACT/perf.log" 2>&1 \
@@ -240,31 +272,6 @@ if [ "$WITH_PLAYTEST" = "1" ]; then
       echo "  ！ 试玩 $n：$(grep -oE 'PLAYTEST_(FAIL|WARN)[^ ]*' "$EXTRACT/pt_$n.log" | tail -1)"
     fi
   done
-fi
-
-# 交付前「看图」自检（gandi3 工作流迁移）：真跑 N 帧 → 截图 → agent 可目视
-# 默认不跑（有头浏览器 + Playwright 较重）；--with-shots 开启。缺依赖自动 SKIP。
-if [ "$WITH_SHOTS" = "1" ]; then
-  shot_ok=0; shot_bad=0
-  mkdir -p "$EXTRACT/shots"
-  for n in cat_mouse fruit_basket star_whack; do
-    [ -f "$OUT/$n.sb3" ] || continue
-    if timeout 180 node scripts/render_shot.mjs "$OUT/$n.sb3" \
-         --out "$EXTRACT/shots/$n.png" --frames 120 --json "$EXTRACT/shots/$n.json" \
-         > "$EXTRACT/shots/$n.log" 2>&1; then
-      if grep -q "SHOT_OK" "$EXTRACT/shots/$n.log"; then
-        shot_ok=$((shot_ok+1))
-        echo "  ✓ 截图 $n：$(grep -oE 'sprites=[0-9]+' "$EXTRACT/shots/$n.log" | tail -1)"
-      else
-        echo "  · 截图 $n：SKIP（$(head -1 "$EXTRACT/shots/$n.log")）"
-      fi
-    else
-      shot_bad=$((shot_bad+1))
-      echo "  ！ 截图 $n 失败：$(tail -1 "$EXTRACT/shots/$n.log")"
-    fi
-  done
-  echo "  （截图自检：$shot_ok 成功 / $shot_bad 失败，产物在 $EXTRACT/shots/）"
-  [ "$shot_bad" -gt 0 ] && adv_bad=$((adv_bad+1))
 fi
 
 if [ "$STRICT_ADVISORY" = "1" ]; then
