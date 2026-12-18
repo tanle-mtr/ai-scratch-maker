@@ -97,9 +97,9 @@ bash scripts/verify_project.sh --only-advisory   # 秒级看性能/可访问性�
 |---|---|---|
 | `game_bg.png` (480x360) | 游戏主场景（雪夜松林 + 暖灯小屋 + 雪地） | ImageGen 2K 4:3 → prep_asset stage |
 | `title_bg.png` (480x360) | 首页背景（月夜雪屋 + 两盏雪路灯，中央留空） | ImageGen 2K 4:3 |
-| `basket.png` (89x110) | 竹编小提篮（主角） | ImageGen 2K 1:1 → remove-bg + trim |
-| `lantern.png` (68x90) | 发光纸灯笼（主掉落物） | ImageGen 2K 1:1 → remove-bg + trim |
-| `lamp_1..8.png` | 8 色灯笼变体（金/橙/玫红/绿/青/天蓝/蓝/紫） | 从 lantern.png HSV 色相派生 |
+| `basket.png` (256x300) | 竹编小提篮（主角） | ImageGen 2K 1:1 → remove-bg + trim |
+| `lantern.png` (181x240) | 发光纸灯笼（主掉落物） | ImageGen 2K 1:1 → remove-bg + trim |
+| `lamp_1..8.png` (181x240) | 8 色灯笼变体（金/橙/玫红/绿/青/天蓝/蓝/紫） | 从 lantern.png HSV 色相派生 |
 | `btn_start.png` `btn_restart.png` | 开始游戏 / 再来一局（深蓝+金 圆角带体积感） | PIL 绘制 |
 | `win.png` `lose.png` | 结算面板「拾灯大成功！/ 灯火熄灭了…」 | PIL 绘制 |
 | `plus1.png` `levelup.png` | +1 飘字 / 过关！ | PIL 绘制 |
@@ -109,6 +109,9 @@ bash scripts/verify_project.sh --only-advisory   # 秒级看性能/可访问性�
 **顺便调了两处角色参数**：
 - 挡板（篮子）由 150x30 扁条换成 89x110 的篮子：`size 100→70`、`y -150→-140`（底部不出画）
 - 新增「标题字」角色（x0 y85 size62），绿旗 show / 开始游戏 hide
+
+**素材像素**：角色按「显示尺寸 × 2~3」出（篮子 256x300 / 灯笼 181x240），
+同步把 IR 的 size 缩为 26（屏幕大小不变）。
 
 **验收**：scorecard **5.00 S** ｜ quality_truth 真实 **5.00 S**（差 0）｜ 视觉 **10.0/10**（占位 0）｜
 深度 18 D（catch 骨架本身简单）｜ 门禁 PASS ｜ SNOW_LANTERN_DEEP_OK ｜ BROADCAST_WIRING_OK

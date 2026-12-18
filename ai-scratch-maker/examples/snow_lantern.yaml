@@ -121,7 +121,7 @@ project:
     - name: 挡板
       x: 0
       y: -140
-      size: 70
+      size: 26
       rotationStyle: left-right
       costumes:
         - {name: 篮子, asset: assets/snow_lantern/basket.png}
@@ -170,7 +170,7 @@ project:
     - name: 水果
       x: 0
       y: 200
-      size: 70
+      size: 26
       rotationStyle: don't rotate
       costumes:
         - {name: 水果1, asset: "assets/snow_lantern/lamp_1.png"}
