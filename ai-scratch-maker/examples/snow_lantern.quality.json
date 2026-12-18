@@ -1,0 +1,15 @@
+{
+  "min_costumes": 20,
+  "min_sounds": 8,
+  "min_sprites": 4,
+  "min_bytes": 150000,
+  "min_scenes": 2,
+  "min_blocks": 150,
+  "label": "雪夜拾灯（由 new_project.py 生成，带合适素材硬闸）",
+  "profile": "game",
+  "genre": "game",
+  "require_bitmap": true,
+  "min_bitmap_assets": 3,
+  "_scaffold": "new_project.py --genre catch",
+  "_hint": "require_bitmap=true 时，统计被 project.json 真正引用的「合适资产」：矢量 SVG（铁律17，UI 一律矢量优先）+ 带透明通道的抠图位图；白底未抠 / 整块不透明的位图不计入。全屏背景本就不透明，一律算合适。不为指标好看去堆无引用的孤儿素材。"
+}

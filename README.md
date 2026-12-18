@@ -224,10 +224,11 @@ cd ai-scratch-maker && bash scripts/verify_project.sh --jobs 4
 
 ## 示例作品
 
-10 个带质量门禁规格表（`--strict` 全过）的完整工程：
+13 个带质量门禁规格表（`--strict` 全过）的完整工程：
 
 | 作品 | 类型 | 评级 | 说明 |
 |---|---|---|---|
+| `snow_lantern` | game | **S 5.00** | 雪夜拾灯：接灯笼（catch 骨架换主题，ImageGen 2K 素材 + PIL UI，视觉 10/10） |
 | `star_whack` | game | **S 4.80** | 星屑敲敲乐：星夜主题打地鼠（ImageGen 新素材，视觉分 7.5/10） |
 | `fruit_basket` | game | **S 4.75** | 接水果：计分 / 生命 / 关卡 / 结算 |
 | `star_catch` | game | **S 4.75** | 星空拾贝：夜间配色 + 缓动 |

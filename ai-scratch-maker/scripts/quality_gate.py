@@ -162,10 +162,13 @@ def analyze_appearance(sb3):
             op = b.get("opcode", "")
             if op:
                 opcodes.add(op)
-            if op == "looks_changeeffect":
-                inp = b.get("inputs", {})
-                val = inp.get("EFFECT", [None, None])
-                if isinstance(val, list) and isinstance(val[1], str) and val[1].upper() == "GHOST":
+            # GHOST 缓动信号：Scratch 的真实 opcode 是 looks_changeeffectby（change by），
+            # 且 EFFECT 是 fields（[['GHOST', null]]）不是 inputs —— 原来写成
+            # looks_changeeffect + inputs.EFFECT，对所有作品永远匹配不到（静默失效）。
+            if op in ("looks_changeeffect", "looks_changeeffectby"):
+                fld = (b.get("fields") or {}).get("EFFECT") or []
+                eff = fld[0] if fld else None
+                if isinstance(eff, str) and eff.upper() == "GHOST":
                     ghost_fades += 1
             if op == "operator_multiply":
                 multiply_cnt += 1
