@@ -127,7 +127,7 @@ project:
                   cond:
                     and:
                       - equals: { a: {var: 游戏状态}, b: 1 }
-                      - greater_than: { a: {var: 时间}, b: 1 }
+                      - greater_than: { a: {var: 时间}, b: 0 }
                   do:
                     - change_variable: { var: 时间, by: -1 }
               - if:
@@ -184,7 +184,7 @@ project:
     - name: 星灵
       x: 0
       y: 0
-      size: 60
+      size: 45
       rotationStyle: don't rotate
       costumes:
         - { name: mole_up, asset: assets/star_whack/star_up.png }
@@ -202,6 +202,7 @@ project:
         计时: 0
         目标y: 0
         当前y: 0
+        是克隆: 0            # 铁律11：本体=0 挡 t_world；克隆体=1
       procedures:
       - name: 命中结算
         args: []
@@ -257,6 +258,7 @@ project:
                 - set_variable: { var: 目标y, value: {var: 洞y} }
                 - set_variable: { var: 当前y, value: {subtract: [{var: 洞y}, 45]} }
                 - { show: null }
+                - set_effect: { effect: GHOST, value: 0 }
                 # 抽种类：默认普通 → 20% 彩星 → 随机 > 暗星阈值 → 暗星
                 - set_variable: { var: 种类, value: 1 }
                 - if: { cond: { greater_than: { a: {random: [1, 10]}, b: 8 } }, do: [ { set_variable: { var: 种类, value: 2 } } ] }
@@ -286,7 +288,7 @@ project:
               do:
                 - set_variable: { var: 状态, value: 0 }
                 - set_variable: { var: 计时, value: 0 }
-                - set_variable: { var: 目标y, value: {subtract: [{var: 洞y}, 45]} }
+                - set_variable: { var: 目标y, value: {var: 洞y} }
                 - set_variable: { var: 连击, value: 0 }
       - name: 被砸计时
         args: []
@@ -314,7 +316,7 @@ project:
               do:
                 - set_variable: { var: 状态, value: 0 }
                 - set_variable: { var: 计时, value: 0 }
-                - set_variable: { var: 目标y, value: {subtract: [{var: 洞y}, 45]} }
+                - set_variable: { var: 目标y, value: {var: 洞y} }
       scripts:
         - - when_green_flag_clicked:
               comment: 原始角色只是「克隆工厂」，要藏起来
@@ -334,6 +336,7 @@ project:
         - - when_start_as_clone:
               comment: 每只克隆继承洞号/洞坐标（tick 引擎：世界帧由舞台广播 t_world）
           - { hide: null }
+          - set_variable: { var: 是克隆, value: 1 }
           - set_variable: { var: 状态, value: 0 }
           - set_variable: { var: 计时, value: 0 }
           - set_variable: { var: 目标y, value: {subtract: [{var: 洞y}, 45]} }
@@ -341,6 +344,11 @@ project:
         - - when_receive:
               message: t_world
               comment: 世界帧：状态机（三个过程）+ 缓动升降 + 震屏偏移（顿帧时舞台不发 t_world）
+          # 本体不参与世界帧（否则本体会在第 9 洞多冒一只：9 克隆 + 1 本体 = 10 只）
+          - if:
+              cond: { equals: { a: {var: 是克隆}, b: 0 } }
+              do:
+                - stop: { stop_option: this script }
           # 游戏结束或回标题：克隆自行删除
           - if_else: { cond: { equals: { a: {var: 游戏状态}, b: 1 } }, else: [ { delete_this_clone: null } ] }
           # —— 状态机（每段一个过程，节奏读关卡配置表）——
@@ -352,12 +360,13 @@ project:
               var: 当前y
               value: { add: [ {var: 当前y}, { multiply: [ { subtract: [ {var: 目标y}, {var: 当前y} ] }, 0.3 ] } ] }
           - if:
-              cond:
-                and:
-                  - equals: { a: {var: 状态}, b: 0 }
-                  - less_than: { a: {var: 当前y}, b: {subtract: [{var: 洞y}, 40]} }
+              cond: { equals: { a: {var: 状态}, b: 0 } }
               do:
-                - { hide: null }
+                - change_effect: { effect: GHOST, value: 16 }
+                - if:
+                    cond: { greater_than: { a: {var: 计时}, b: 6 } }
+                    do:
+                      - { hide: null }
           - set_x: { x: { add: [ {var: 洞x}, { multiply: [ {random: [-1, 1]}, {var: 震屏} ] } ] } }
           - set_y: { y: { add: [ {var: 当前y}, { multiply: [ {random: [-1, 1]}, {var: 震屏} ] } ] } }
         - - when_this_sprite_clicked:
@@ -467,51 +476,51 @@ project:
     # 分数显示（数字精灵 + 文字标签，铁律1）
     # ==========================================================
     - name: 分数显示
-      x: -175
+      x: -155
       y: 150
-      size: 95
+      size: 70
       digit_display:
         variable: 分数
         assets: assets/star_whack
         digits: 3
         label: 分数
         label_side: left
-        label_size: 90
-        label_font: 28
+        label_size: 70
+        label_font: 22
         label_color: "#FFEDB3"
 
     # ==========================================================
     # 时间显示（倒计时）
     # ==========================================================
     - name: 时间显示
-      x: -25
+      x: 9
       y: 150
-      size: 95
+      size: 70
       digit_display:
         variable: 时间
         assets: assets/star_whack
         digits: 2
         label: 时间
         label_side: left
-        label_size: 90
-        label_font: 28
+        label_size: 70
+        label_font: 22
         label_color: "#FFEDB3"
 
     # ==========================================================
     # 最佳显示（历史最高分，绿旗不复位，铁律6）
     # ==========================================================
     - name: 最佳显示
-      x: 105
+      x: 140
       y: 150
-      size: 95
+      size: 70
       digit_display:
         variable: 最高分
         assets: assets/star_whack
         digits: 3
         label: 最佳
         label_side: left
-        label_size: 90
-        label_font: 28
+        label_size: 70
+        label_font: 22
         label_color: "#FFEDB3"
 
     # ==========================================================
@@ -542,7 +551,7 @@ project:
     # ==========================================================
     - name: 结算页
       x: 0
-      y: 0
+      y: 45
       size: 100
       rotationStyle: don't rotate
       costumes:
@@ -566,8 +575,8 @@ project:
     # ==========================================================
     - name: 再来一局
       x: 0
-      y: -90
-      size: 100
+      y: -65
+      size: 88
       rotationStyle: don't rotate
       costumes:
         - { name: 重开造型, asset: assets/star_whack/btn_restart.png }
@@ -615,8 +624,8 @@ project:
 
     - name: 返回首页
       x: 0
-      y: -135
-      size: 100
+      y: -122
+      size: 88
       rotationStyle: don't rotate
       costumes:
         - { name: 返回造型, asset: assets/star_whack/btn_home.png }
@@ -643,8 +652,8 @@ project:
     # ==========================================================
     - name: 署名
       x: 0
-      y: -165
-      size: 100
+      y: -164
+      size: 80
       rotationStyle: don't rotate
       costumes:
         - { name: 署名造型, asset: assets/star_whack/byline.png }

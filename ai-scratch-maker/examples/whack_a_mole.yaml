@@ -87,7 +87,7 @@ project:
                   cond:
                     and:
                       - equals: { a: {var: 游戏状态}, b: 1 }
-                      - greater_than: { a: {var: 时间}, b: 1 }
+                      - greater_than: { a: {var: 时间}, b: 0 }
                   do:
                     - change_variable: { var: 时间, by: -1 }
               - if:
@@ -388,51 +388,51 @@ project:
     # 分数显示（数字精灵 + 文字标签，铁律1）
     # ==========================================================
     - name: 分数显示
-      x: -175
+      x: -155
       y: 150
-      size: 95
+      size: 70
       digit_display:
         variable: 分数
         assets: assets/whack_a_mole
         digits: 3
         label: 分数
         label_side: left
-        label_size: 90
-        label_font: 28
+        label_size: 70
+        label_font: 22
         label_color: "#4F4A47"
 
     # ==========================================================
     # 时间显示（倒计时）
     # ==========================================================
     - name: 时间显示
-      x: -25
+      x: 9
       y: 150
-      size: 95
+      size: 70
       digit_display:
         variable: 时间
         assets: assets/whack_a_mole
         digits: 2
         label: 时间
         label_side: left
-        label_size: 90
-        label_font: 28
+        label_size: 70
+        label_font: 22
         label_color: "#4F4A47"
 
     # ==========================================================
     # 最佳显示（历史最高分，绿旗不复位，铁律6）
     # ==========================================================
     - name: 最佳显示
-      x: 105
+      x: 140
       y: 150
-      size: 95
+      size: 70
       digit_display:
         variable: 最高分
         assets: assets/whack_a_mole
         digits: 3
         label: 最佳
         label_side: left
-        label_size: 90
-        label_font: 28
+        label_size: 70
+        label_font: 22
         label_color: "#4F4A47"
 
     # ==========================================================
