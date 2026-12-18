@@ -1,0 +1,35 @@
+# 引擎效果声明式示例（gandi3 工作流迁移，自有实现）
+# 编译：python scripts/build_sb3.py --ir examples/engine_fx_demo.yaml \
+#        --out examples/output/engine_fx_demo.sb3 --workdir <临时目录>
+# 打开：需 TurboWarp（自定义扩展工程不能上 Scratch 官网）
+engine_fx:
+  - sprite: 猫
+    lighting: {style: night, ambient: 40}
+    particles: {kind: star, on: 命中, count: 16}
+    shake: {on: 命中, amplitude: 6}
+project:
+  name: 引擎效果示例（光照 / 粒子 / 震屏）
+  stage:
+    backdrops:
+    - name: 夜景
+      asset: assets/night.svg
+    variables:
+      得分: 0
+    scripts:
+    - - when_green_flag_clicked:
+      - set_variable: { var: 得分, value: 0 }
+    - - when_receive: { message: 命中 }
+      - change_variable: { var: 得分, by: 1 }
+  sprites:
+  - name: 猫
+    x: 0
+    y: 0
+    size: 100
+    costumes:
+    - name: 猫
+      asset: assets/cat.svg
+    scripts:
+    - - when_green_flag_clicked:
+        - show: null
+    - - when_this_sprite_clicked:
+        - broadcast: 命中

@@ -967,6 +967,14 @@
 - **§541–§542 验收与许可边界**：配套 `examples/turbowarp_ext.yaml`，标志 `TURBOWARP_EXT_LOGIC_OK`；
   **学思路可以，搬代码要授权**。
 
+**AI 协作纪律 `references/ai-collaboration.md`（2026-12-18）**
+
+> 从 gandi3（MIT）CLI 迁移的工作流纪律，实现全为自有代码：guide-first → 优先原生能力 →
+> pull/edit/push → **真跑 N 帧 + 截图看图** → 报告未测项。截图工具
+> `scripts/render_shot.mjs`（Playwright + 有头浏览器；缺依赖自动 SKIP）；
+> 验收开关 `verify_project.sh --with-shots`。引擎效果声明式 `engine_fx:` 展开为自制扩展
+> （`scripts/expand_engine_fx.py`，示例 `engine_fx_demo.yaml`）。
+
 **对标 GitHub 高质量作品 `references/github-benchmark.md`（2026-12-17）**
 
 > 解剖 dabslee/scratch-games 的 **Cyberpunk Ninja**（90 角色 / 24,130 块 / 2,863 造型 / 327 过程）。

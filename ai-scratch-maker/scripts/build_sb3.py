@@ -2267,6 +2267,13 @@ def build_one(ir_path, out_path, spec_path=None, assets_src=None, workdir=None,
             ir = expand_community_assets(ir)
         except Exception as e:
             return False, "社区素材展开失败: %s" % e, 2
+    # 引擎效果声明（光照/粒子/震屏）→ 自制扩展积木；必须在结构校验前展开
+    if ir.get("engine_fx"):
+        try:
+            from expand_engine_fx import expand_engine_fx
+            ir = expand_engine_fx(ir)
+        except Exception as e:
+            return False, "引擎效果展开失败: %s" % e, 2
     # 结构校验：先校验「作者原始 IR」，让报错行号精确指向源文件。
     # build_title_screen / expand_display_scripts 会改写 IR（丢失对象身份），若放到那之后，
     # 行号就对不上了。最终产物的结构正确性仍由 L2~L5 八层校验兜底。

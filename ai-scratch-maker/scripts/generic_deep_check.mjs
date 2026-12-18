@@ -24,7 +24,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { findScratchVM, loadScratchVM, skipMessage } from "./scratch_vm_path.mjs";
+import { findScratchVM, loadScratchVM, skipMessage, hasCustomExtensions } from "./scratch_vm_path.mjs";
 
 const vmPath = findScratchVM();
 if (!vmPath) { console.error(skipMessage("SKIP_GENERIC_DEEP")); process.exit(0); }
@@ -119,6 +119,11 @@ const KEYS = ["space", "right arrow", "left arrow", "up arrow", "down arrow"];
 
 (async () => {
   const buf = fs.readFileSync(sb3Path);
+  // 自定义扩展需浏览器 Worker 加载，无头 VM 无 Worker → SKIP（环境限制，非产物错误）
+  if (hasCustomExtensions(buf)) {
+    console.error("SKIP_GENERIC_DEEP 自定义扩展需 TurboWarp 浏览器加载");
+    process.exit(0);
+  }
   const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
 
   const vm = new VirtualMachine();

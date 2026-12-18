@@ -94,6 +94,12 @@ run_one_generic() {
     echo 0 > "$tmpdir/generic/$stem.code"
     return 0
   fi
+  # 自定义扩展工程需 TurboWarp 浏览器（无头 VM 无 Worker）：环境限制，按 SKIP 处理
+  if echo "$out" | grep -q "SKIP_GENERIC_DEEP"; then
+    echo "SKIP(deep) $stem （自定义扩展需 TurboWarp 浏览器）"
+    echo 2 > "$tmpdir/generic/$stem.code"
+    return 0
+  fi
   local retry_out
   retry_out=$(node "scripts/generic_deep_check.mjs" "$sb3" 2>&1 | grep -v "Translation for" | tail -25)
   if echo "$retry_out" | grep -q "_DEEP_OK"; then
